@@ -70,7 +70,7 @@ export default function ContactPage() {
     <div className="min-h-screen bg-bg-primary">
       {/* 1. Header & Breadcrumbs */}
       <div className="bg-surface-raised border-b border-border-default/80 py-8 sm:py-12">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
           <nav aria-label="مسار التنقل" className="mb-4 text-xs sm:text-sm text-palette-latte">
             <ol className="flex items-center gap-2">
               <li>
@@ -103,7 +103,7 @@ export default function ContactPage() {
 
       {/* 2. Direct Verified Channels Grid */}
       <section className="py-12 sm:py-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
             
             {/* Card 1: Official WhatsApp */}

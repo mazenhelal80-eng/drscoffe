@@ -34,13 +34,13 @@ export default function ProductDetailsView({
 
   return (
     <div className="min-h-screen bg-bg-primary pb-20">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-4 sm:pt-6">
         
         {/* Breadcrumb Navigation */}
         <Breadcrumbs productName={product.name_ar} />
 
         {/* Product Showcase Grid: 2 Columns */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start mb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 xl:gap-14 items-start mb-20">
           
           {/* Right Column: Visual Product Image & Badges (5 cols) */}
           <div className="lg:col-span-5 space-y-4">
@@ -305,7 +305,7 @@ export default function ProductDetailsView({
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 lg:gap-8">
               {relatedProducts.map((related) => (
                 <ProductCard key={related.id} product={related} />
               ))}

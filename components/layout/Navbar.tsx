@@ -41,7 +41,7 @@ export function Navbar() {
             : "bg-[#2D1D13] border-b border-[#B99A79]/20 h-14 md:h-16"
         }`}
       >
-        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 xl:px-10 flex items-center justify-between">
           
           {/* 1. Official Brand Logo (Right side in RTL) */}
           <div className="flex items-center shrink-0">

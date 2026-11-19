@@ -10,7 +10,7 @@ export function Footer() {
       role="contentinfo"
       className="bg-[#2D1D13] text-[#FAF6F0] border-t border-[#B99A79]/25 pt-16 pb-10"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         {/* Main 4-Column Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1.3fr] gap-10 md:gap-8 mb-12">
           

@@ -65,7 +65,7 @@ export default function AboutPage() {
     <div className="min-h-screen bg-bg-primary">
       {/* 1. Page Header & Breadcrumbs */}
       <div className="bg-surface-raised border-b border-border-default/80 py-8 sm:py-12">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
           <nav aria-label="مسار التنقل" className="mb-4 text-xs sm:text-sm text-palette-latte">
             <ol className="flex items-center gap-2">
               <li>
@@ -98,7 +98,7 @@ export default function AboutPage() {
 
       {/* 2. Story Narrative & Quote */}
       <section className="py-12 sm:py-16 md:py-20">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center mb-16">
             <div className="md:col-span-7 space-y-4 text-sm sm:text-base text-palette-roasted-brown leading-relaxed">
               <h2 className="text-2xl sm:text-3xl font-black text-palette-dark-espresso mb-4">

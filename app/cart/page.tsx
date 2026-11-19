@@ -25,7 +25,7 @@ export default function CartPage() {
 
   return (
     <div className="min-h-screen bg-bg-primary pb-24">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-8">
         {/* Breadcrumb Navigation */}
         <nav aria-label="مسار التنقل" className="mb-6 text-xs sm:text-sm text-palette-latte">
           <ol className="flex items-center gap-2">

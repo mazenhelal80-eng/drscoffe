@@ -51,7 +51,7 @@ export default function BrandStory() {
       aria-labelledby="brand-story-title"
       className="py-16 md:py-24 bg-bg-primary relative overflow-hidden"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         
         {/* Story Intro & Quote */}
         <div className="max-w-3xl mx-auto text-center mb-16">

@@ -25,7 +25,7 @@ export default function DeliveryCta() {
       aria-labelledby="delivery-cta-title"
       className="py-16 md:py-24 bg-bg-secondary/60 border-t border-border-subtle"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         
         {/* Section Heading */}
         <div className="text-center max-w-2xl mx-auto mb-12 md:mb-16">

@@ -39,13 +39,13 @@ export default function ProductCard({ product }: ProductCardProps) {
   return (
     <article
       id={`card-${product.id}`}
-      className="group flex flex-col justify-between bg-surface-raised rounded-2xl border border-border-default hover:border-palette-warm-caramel/70 shadow-warm-xs hover:shadow-warm-md transition-all duration-300 overflow-hidden"
+      className="group flex flex-col justify-between h-full bg-surface-raised rounded-2xl sm:rounded-3xl border border-border-default hover:border-palette-warm-caramel/70 shadow-warm-xs hover:shadow-warm-md transition-all duration-300 overflow-hidden"
     >
-      <div>
-        {/* Clickable Image Container with Badge and Category */}
+      <div className="flex-1 flex flex-col">
+        {/* 1. Image Container with Badges */}
         <Link
           href={productDetailUrl}
-          className="block relative aspect-[4/3] bg-palette-warm-cream/40 overflow-hidden cursor-pointer"
+          className="block relative aspect-[16/11] sm:aspect-[4/3] bg-palette-warm-cream/40 overflow-hidden cursor-pointer shrink-0"
           title={`عرض تفاصيل ${product.name_ar}`}
         >
           <Image
@@ -56,54 +56,56 @@ export default function ProductCard({ product }: ProductCardProps) {
             className="object-cover group-hover:scale-105 transition-transform duration-500"
           />
 
-          {/* Badge */}
+          {/* Badge Overlay */}
           {product.badgeLabel ? (
-            <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-bold bg-palette-coffee-brown text-palette-soft-cream shadow-xs border border-palette-warm-caramel/40">
+            <span className="absolute top-3.5 right-3.5 px-3 py-1 rounded-full text-xs font-bold bg-palette-coffee-brown text-palette-soft-cream shadow-xs border border-palette-warm-caramel/40">
               {product.badgeLabel}
             </span>
           ) : product.featured ? (
-            <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-palette-warm-caramel text-palette-soft-cream shadow-xs">
+            <span className="absolute top-3.5 right-3.5 px-3 py-1 rounded-full text-xs font-semibold bg-palette-warm-caramel text-palette-soft-cream shadow-xs">
               مختار بعناية ★
             </span>
           ) : null}
 
           {/* Category Pill */}
-          <span className="absolute bottom-3 right-3 px-2.5 py-0.5 rounded-md text-[10px] font-medium bg-black/70 backdrop-blur-xs text-white">
+          <span className="absolute bottom-3.5 right-3.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-black/75 backdrop-blur-xs text-white">
             {product.categoryLabel}
           </span>
         </Link>
 
-        {/* Body Content */}
-        <div className="p-5 space-y-3">
-          {/* Roast level */}
-          <span className="text-[11px] font-bold text-palette-warm-caramel block">
-            {product.roastLevel}
-          </span>
+        {/* 2. Middle Body Content */}
+        <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
+          <div className="space-y-2">
+            {/* Roast Level Tag */}
+            <span className="text-[11px] font-bold text-palette-warm-caramel block uppercase tracking-wider">
+              {product.roastLevel}
+            </span>
 
-          {/* Titles */}
-          <div>
-            <Link href={productDetailUrl} className="block group/title">
-              <h3 className="text-lg font-bold text-palette-dark-espresso group-hover/title:text-palette-coffee-brown transition-colors">
-                {product.name_ar}
-              </h3>
-            </Link>
-            <p className="font-editorial text-xs text-palette-roasted-brown/80 tracking-wide" dir="ltr">
-              {product.name_en}
+            {/* Titles */}
+            <div>
+              <Link href={productDetailUrl} className="block group/title">
+                <h3 className="text-lg sm:text-xl font-bold text-palette-dark-espresso leading-snug group-hover/title:text-palette-coffee-brown transition-colors">
+                  {product.name_ar}
+                </h3>
+              </Link>
+              <p className="font-editorial text-xs sm:text-sm text-palette-roasted-brown/75 tracking-wide mt-0.5" dir="ltr">
+                {product.name_en}
+              </p>
+            </div>
+
+            {/* Description */}
+            <p className="text-xs sm:text-sm text-palette-roasted-brown leading-relaxed line-clamp-2">
+              {product.description_ar}
             </p>
           </div>
 
-          {/* Description */}
-          <p className="text-xs text-palette-roasted-brown leading-relaxed line-clamp-2">
-            {product.description_ar}
-          </p>
-
-          {/* Interactive Weight Selector */}
-          <div className="pt-2">
-            <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[11px] font-bold text-palette-dark-espresso">
+          {/* 3. Interactive Weight Selector (Visual Separation) */}
+          <div className="pt-3 border-t border-border-subtle/80">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-bold text-palette-dark-espresso">
                 الوزن المختار:
               </span>
-              <span className="text-[11px] font-medium text-palette-warm-caramel">
+              <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-palette-warm-cream/60 text-palette-coffee-brown">
                 {selectedWeight}
               </span>
             </div>
@@ -121,7 +123,7 @@ export default function ProductCard({ product }: ProductCardProps) {
                     onClick={() => setSelectedWeight(opt.key)}
                     aria-label={opt.weightAr}
                     aria-pressed={isSelected}
-                    className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-all duration-150 cursor-pointer text-center ${
+                    className={`h-9 sm:h-9 px-2 rounded-lg text-xs font-bold transition-all duration-150 cursor-pointer flex items-center justify-center text-center ${
                       isSelected
                         ? "bg-palette-coffee-brown text-palette-soft-cream shadow-xs border border-palette-warm-caramel/50"
                         : "text-palette-roasted-brown hover:text-palette-dark-espresso hover:bg-white/80"
@@ -136,40 +138,46 @@ export default function ProductCard({ product }: ProductCardProps) {
         </div>
       </div>
 
-      {/* Footer: Price Display & Prominent Order Action */}
-      <div className="p-4 sm:p-5 pt-3 border-t border-border-subtle bg-bg-primary/50 flex items-center justify-between gap-2 sm:gap-3">
-        <div className="shrink-0">
-          <span className="text-[10px] sm:text-[11px] text-palette-roasted-brown block font-medium">
-            السعر ({selectedWeight}):
-          </span>
-          <span data-price-display className="text-base sm:text-lg font-black text-palette-coffee-brown">
-            {formatPrice(currentPrice)}
+      {/* 4. Bottom Area: Visually Separated Price Display & Action Buttons */}
+      <div className="p-4 sm:p-5 border-t border-border-subtle bg-bg-primary/60 space-y-3">
+        {/* Row 1: Price and Weight Display */}
+        <div className="flex items-baseline justify-between">
+          <div className="flex items-baseline gap-1.5">
+            <span data-price-display className="text-xl sm:text-2xl font-black text-palette-coffee-brown font-mono">
+              {formatPrice(currentPrice)}
+            </span>
+            <span className="text-xs text-palette-roasted-brown font-medium">
+              / {selectedWeight}
+            </span>
+          </div>
+          <span className="text-[11px] text-palette-latte font-medium">
+            طحن طازج عند الطلب
           </span>
         </div>
 
-        {/* Action Buttons: Prominent "اطلب الآن" + "التفاصيل" */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        {/* Row 2: Action Buttons - Order Now + Details */}
+        <div className="grid grid-cols-[1fr_auto] gap-2.5 items-center">
           <button
             type="button"
             onClick={handleOrderNow}
             disabled={isSubmitting}
             data-testid={`card-order-btn-${product.id}`}
             data-card-add-btn={`card-add-btn-${product.id}`}
-            className={`inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-warm-xs transition-all duration-200 cursor-pointer active:scale-95 disabled:opacity-75 disabled:cursor-not-allowed ${
+            className={`h-11 px-4 rounded-xl text-xs sm:text-sm font-bold shadow-warm-xs transition-all duration-200 cursor-pointer active:scale-95 disabled:opacity-75 disabled:cursor-not-allowed flex items-center justify-center gap-2 ${
               addedFeedback
-                ? "bg-palette-warm-caramel text-white"
-                : "bg-palette-coffee-brown hover:bg-palette-warm-caramel text-palette-soft-cream"
+                ? "bg-emerald-700 text-white"
+                : "bg-palette-coffee-brown hover:bg-palette-dark-espresso text-palette-soft-cream"
             }`}
             aria-label={`اطلب ${product.name_ar} الآن`}
           >
             {addedFeedback ? (
-              <span className="flex items-center gap-1 text-white font-bold animate-pulse">
-                <span>تمت الإضافة</span>
+              <span className="flex items-center gap-1.5 text-white font-bold animate-pulse">
+                <span>تمت الإضافة للسلة</span>
                 <span>✓</span>
               </span>
             ) : (
               <>
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
                   <line x1="3" y1="6" x2="21" y2="6" />
                   <path d="M16 10a4 4 0 01-8 0" />
@@ -181,11 +189,11 @@ export default function ProductCard({ product }: ProductCardProps) {
 
           <Link
             href={productDetailUrl}
-            className="inline-flex items-center justify-center p-2 sm:px-2.5 sm:py-2 rounded-xl text-xs font-semibold bg-palette-warm-cream hover:bg-palette-warm-caramel text-palette-coffee-brown hover:text-white border border-border-default transition-all duration-200"
+            className="h-11 px-3.5 sm:px-4 rounded-xl text-xs font-bold bg-surface-base hover:bg-white text-palette-dark-espresso hover:text-palette-coffee-brown border border-border-default hover:border-palette-coffee-brown/50 transition-all duration-200 flex items-center justify-center gap-1.5 shadow-warm-xs shrink-0"
             title={`عرض تفاصيل ${product.name_ar}`}
             aria-label={`عرض تفاصيل ${product.name_ar}`}
           >
-            <span className="hidden md:inline">التفاصيل</span>
+            <span>التفاصيل</span>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
               <path d="M19 12H5M12 19l-7-7 7-7" />
             </svg>

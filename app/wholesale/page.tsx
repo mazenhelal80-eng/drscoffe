@@ -110,7 +110,7 @@ export default function WholesalePage() {
     <div className="min-h-screen bg-bg-primary">
       {/* 1. Header & Breadcrumbs */}
       <div className="bg-surface-raised border-b border-border-default/80 py-8 sm:py-12">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
           <nav aria-label="مسار التنقل" className="mb-4 text-xs sm:text-sm text-palette-latte">
             <ol className="flex items-center gap-2">
               <li>
@@ -143,7 +143,7 @@ export default function WholesalePage() {
 
       {/* 2. Visual Intro & Value Proposition */}
       <section className="py-12 sm:py-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center mb-16">
             <div className="lg:col-span-7 space-y-4 text-sm sm:text-base text-palette-roasted-brown leading-relaxed">
               <h2 className="text-2xl sm:text-3xl font-black text-palette-dark-espresso mb-3">

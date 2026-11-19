@@ -13,7 +13,7 @@ export default function FeaturedProducts() {
       aria-labelledby="featured-products-title"
       className="py-16 md:py-24 bg-bg-secondary/40 border-t border-border-subtle"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-12 md:mb-16">
@@ -37,7 +37,7 @@ export default function FeaturedProducts() {
         </div>
 
         {/* Products Grid with Interactive Ordering */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-6 sm:gap-7 lg:gap-8">
           {SHOWCASE_PRODUCTS.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}

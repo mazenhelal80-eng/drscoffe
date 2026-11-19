@@ -91,8 +91,8 @@ export default function ShopCatalog() {
       <ShopHeader />
 
       {/* 2. Main Catalog Body */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12">
-        <div className="space-y-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-8 sm:pt-12">
+        <div className="space-y-8 sm:space-y-10">
           
           {/* Category Filter Pills */}
           <CategoryFilter
@@ -117,7 +117,7 @@ export default function ShopCatalog() {
             <div
               id="shop-product-grid"
               aria-live="polite"
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-2"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 lg:gap-8 pt-2"
             >
               {filteredProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />

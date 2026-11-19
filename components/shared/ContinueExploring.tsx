@@ -197,7 +197,7 @@ export function ContinueExploring({
       aria-label="متابعة التصفح"
       className={`py-12 md:py-16 border-t border-border-default/80 bg-surface-raised/40 ${className}`}
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
         <div className="text-center max-w-xl mx-auto mb-8 sm:mb-10">
           <span className="text-xs font-bold text-palette-coffee-brown uppercase tracking-wider block mb-1.5">
             وجهات مقترحة
@@ -210,7 +210,7 @@ export function ContinueExploring({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-7">
           {cards.map((card, idx) => (
             <Link
               key={idx}

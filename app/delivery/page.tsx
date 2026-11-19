@@ -63,7 +63,7 @@ export default function DeliveryPage() {
     <div className="min-h-screen bg-bg-primary">
       {/* 1. Header & Breadcrumbs */}
       <div className="bg-surface-raised border-b border-border-default/80 py-8 sm:py-12">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
           <nav aria-label="مسار التنقل" className="mb-4 text-xs sm:text-sm text-palette-latte">
             <ol className="flex items-center gap-2">
               <li>
@@ -96,7 +96,7 @@ export default function DeliveryPage() {
 
       {/* 2. Key Delivery Highlights Grid */}
       <section className="py-12 sm:py-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
             <div className="p-6 sm:p-8 rounded-2xl bg-surface-raised border border-border-subtle shadow-warm-xs">
               <span className="w-12 h-12 rounded-xl bg-palette-warm-beige/70 text-palette-coffee-brown flex items-center justify-center text-xl mb-4">
