@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 export default function BrandStory() {
   const brandValues = [
@@ -164,6 +165,18 @@ export default function BrandStory() {
                 </div>
               </div>
             ))}
+          </div>
+
+          {/* Action Link to /about */}
+          <div className="mt-12 text-center">
+            <Link
+              href="/about"
+              prefetch={false}
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-surface-raised hover:bg-white text-palette-dark-espresso border border-border-default hover:border-palette-coffee-brown font-bold text-xs sm:text-sm shadow-warm-xs hover:shadow-warm-sm transition-all duration-200"
+            >
+              <span>اكتشف المزيد عن حكايتنا وفلسفة الجودة</span>
+              <span aria-hidden="true">⭢</span>
+            </Link>
           </div>
         </div>
 

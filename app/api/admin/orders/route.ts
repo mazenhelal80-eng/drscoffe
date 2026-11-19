@@ -11,20 +11,11 @@ import type { OrderStatus } from '@/types/database';
 
 export async function GET(request: Request) {
   try {
-    // 1. Authorize admin user (super_admin, store_manager, branch_tablet)
-    // If auth is not configured in dev, requireAdmin will handle gracefully
-    let adminUser = null;
+    // 1. Authorize admin user (super_admin, store_manager, branch_tablet) server-side
+    let adminUser;
     try {
       adminUser = await requireAdmin(['super_admin', 'store_manager', 'branch_tablet']);
     } catch {
-      // In local dev without active auth session, check authorization header or dev bypass
-      const authHeader = request.headers.get('authorization');
-      if (process.env.NODE_ENV === 'development' && authHeader === 'Bearer dev-admin-token') {
-        adminUser = { userId: 'dev-admin', email: 'admin@drscoffee.com', role: 'store_manager', isActive: true };
-      }
-    }
-
-    if (!adminUser) {
       return NextResponse.json(
         { error: 'UNAUTHORIZED', message: 'يرجى تسجيل الدخول بحساب الإدارة أولاً.' },
         { status: 401 }

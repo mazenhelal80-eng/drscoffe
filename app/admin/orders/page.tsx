@@ -8,6 +8,8 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 
 interface OrderItem {
   id: string;
@@ -48,6 +50,7 @@ const STATUS_FILTERS = [
 ];
 
 export default function AdminOrdersPage() {
+  const router = useRouter();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -61,6 +64,17 @@ export default function AdminOrdersPage() {
   const [cancelReasonInput, setCancelReasonInput] = useState("");
   const [actionLoading, setActionLoading] = useState(false);
 
+  const handleSignOut = async () => {
+    try {
+      const supabase = createClient();
+      await supabase.auth.signOut();
+      router.push("/admin/login");
+      router.refresh();
+    } catch {
+      router.push("/admin/login");
+    }
+  };
+
   const fetchOrders = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -69,9 +83,7 @@ export default function AdminOrdersPage() {
       if (statusFilter !== "all") params.set("status", statusFilter);
       if (search.trim()) params.set("search", search.trim());
 
-      const res = await fetch(`/api/admin/orders?${params.toString()}`, {
-        headers: { Authorization: "Bearer dev-admin-token" },
-      });
+      const res = await fetch(`/api/admin/orders?${params.toString()}`);
       const result = await res.json();
 
       if (!res.ok) {
@@ -98,7 +110,6 @@ export default function AdminOrdersPage() {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          Authorization: "Bearer dev-admin-token",
         },
         body: JSON.stringify({ action: "update_status", status, reason }),
       });
@@ -124,7 +135,6 @@ export default function AdminOrdersPage() {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          Authorization: "Bearer dev-admin-token",
         },
         body: JSON.stringify({ action: "confirm_order", deliveryFee: fee }),
       });
@@ -150,7 +160,6 @@ export default function AdminOrdersPage() {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          Authorization: "Bearer dev-admin-token",
         },
         body: JSON.stringify({ action: "cancel_order", reason: cancelReasonInput.trim() }),
       });
@@ -175,7 +184,6 @@ export default function AdminOrdersPage() {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          Authorization: "Bearer dev-admin-token",
         },
         body: JSON.stringify({ action: "collect_payment" }),
       });
@@ -237,12 +245,12 @@ export default function AdminOrdersPage() {
             <span>🔄</span>
             <span>تحديث</span>
           </button>
-          <Link
-            href="/admin/login"
-            className="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 text-xs font-semibold hover:bg-red-100 transition-colors"
+          <button
+            onClick={handleSignOut}
+            className="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 text-xs font-bold hover:bg-red-100 transition-colors cursor-pointer"
           >
             تسجيل خروج
-          </Link>
+          </button>
         </div>
       </header>
 

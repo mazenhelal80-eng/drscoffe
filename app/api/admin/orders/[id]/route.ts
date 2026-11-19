@@ -19,18 +19,10 @@ export async function GET(request: Request, context: RouteContext) {
   try {
     const { id } = await context.params;
 
-    let adminUser = null;
     try {
-      adminUser = await requireAdmin(['super_admin', 'store_manager', 'branch_tablet']);
+      await requireAdmin(['super_admin', 'store_manager', 'branch_tablet']);
     } catch {
-      const authHeader = request.headers.get('authorization');
-      if (process.env.NODE_ENV === 'development' && authHeader === 'Bearer dev-admin-token') {
-        adminUser = { userId: 'dev-admin', email: 'admin@drscoffee.com', role: 'store_manager', isActive: true };
-      }
-    }
-
-    if (!adminUser) {
-      return NextResponse.json({ error: 'UNAUTHORIZED' }, { status: 401 });
+      return NextResponse.json({ error: 'UNAUTHORIZED', message: 'يرجى تسجيل الدخول بحساب الإدارة أولاً.' }, { status: 401 });
     }
 
     const adminClient = getAdminClient();
@@ -71,18 +63,11 @@ export async function PATCH(request: Request, context: RouteContext) {
   try {
     const { id } = await context.params;
 
-    let adminUser = null;
+    let adminUser;
     try {
       adminUser = await requireAdmin(['super_admin', 'store_manager', 'branch_tablet']);
     } catch {
-      const authHeader = request.headers.get('authorization');
-      if (process.env.NODE_ENV === 'development' && authHeader === 'Bearer dev-admin-token') {
-        adminUser = { userId: 'dev-admin', email: 'admin@drscoffee.com', role: 'store_manager', isActive: true };
-      }
-    }
-
-    if (!adminUser) {
-      return NextResponse.json({ error: 'UNAUTHORIZED' }, { status: 401 });
+      return NextResponse.json({ error: 'UNAUTHORIZED', message: 'يرجى تسجيل الدخول بحساب الإدارة أولاً.' }, { status: 401 });
     }
 
     const body = await request.json();

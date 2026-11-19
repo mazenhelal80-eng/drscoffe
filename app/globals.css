@@ -9,22 +9,32 @@
   /* 1. Official Approved Brand Palette */
   --color-deep-espresso: #2D1D13;
   --color-coffee-brown: #765333;
+  --color-warm-caramel: #A87545;
+  --color-caramel: #A87545;
+  --color-muted-gold: #B99A79;
   --color-warm-gold: #B99A79;
   --color-sand: #D8C1A7;
+  --color-warm-cream: #F5E8DA;
   --color-cream: #F5E8DA;
+  --color-ivory: #FAF6F0;
   --color-soft-ivory: #FAF6F0;
 
   /* Aliases & Compatibility tokens (ensures ALL existing components work) */
   --color-palette-deep-espresso: #2D1D13;
   --color-palette-dark-espresso: #2D1D13;
   --color-palette-coffee-brown: #765333;
+  --color-palette-warm-caramel: #A87545;
+  --color-palette-caramel: #A87545;
+  --color-palette-muted-gold: #B99A79;
   --color-palette-warm-gold: #B99A79;
-  --color-palette-latte: #B99A79;
+  --color-palette-latte: #A87545;
   --color-palette-sand: #D8C1A7;
   --color-palette-cream: #F5E8DA;
+  --color-palette-warm-cream: #F5E8DA;
   --color-palette-warm-beige: #F5E8DA;
   --color-palette-soft-cream: #FAF6F0;
   --color-palette-soft-ivory: #FAF6F0;
+  --color-palette-ivory: #FAF6F0;
   --color-palette-roasted-brown: #594536;
 
   /* 2. Semantic Backgrounds & Surfaces */

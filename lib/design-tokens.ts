@@ -7,17 +7,22 @@
  */
 
 export const brandPalette = {
-  // Official Approved Palette
+  // Official Approved Palette (Rich & Saturated)
   deepEspresso: '#2D1D13',
   coffeeBrown: '#765333',
+  warmCaramel: '#A87545',
+  caramel: '#A87545',
+  mutedGold: '#B99A79',
   warmGold: '#B99A79',
   sand: '#D8C1A7',
+  warmCream: '#F5E8DA',
   cream: '#F5E8DA',
+  ivory: '#FAF6F0',
   softIvory: '#FAF6F0',
 
   // Compatibility Aliases
   darkEspresso: '#2D1D13',
-  latte: '#B99A79',
+  latte: '#A87545',
   warmBeige: '#F5E8DA',
   softCream: '#FAF6F0',
   roastedBrown: '#594536',

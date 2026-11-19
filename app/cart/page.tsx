@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useCart } from "@/lib/context/CartContext";
 import { formatPrice, WEIGHT_OPTIONS } from "@/lib/data/products";
+import { ContinueExploring } from "@/components/shared/ContinueExploring";
 
 export default function CartPage() {
   const {
@@ -314,6 +315,13 @@ export default function CartPage() {
           </div>
         )}
       </div>
+
+      {/* Contextual Exploration */}
+      <ContinueExploring
+        preset="delivery"
+        title="واصل استكشاف خياراتك"
+        subtitle="تعرف على آلية توصيل القهوة بالسادات، أو تتبع طلباتك السابقة بسهولة."
+      />
     </div>
   );
 }

@@ -9,6 +9,8 @@
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { BRAND_INFO } from "@/lib/constants/navigation";
+import { ContinueExploring } from "@/components/shared/ContinueExploring";
 
 interface TrackingOrderItem {
   id: string;
@@ -57,16 +59,30 @@ function TrackingContent() {
   const [data, setData] = useState<TrackingData | null>(null);
 
   const fetchTracking = async (num: string, tok: string) => {
-    if (!num.trim() || !tok.trim()) return;
+    const cleanNum = num.trim();
+    const cleanTok = tok.trim();
+
+    if (!cleanNum) {
+      setError("يرجى إدخال رقم الطلب (مثال: DRS-202611-0001).");
+      return;
+    }
+
+    if (!cleanTok) {
+      setError("يرجى إدخال رمز التتبع السري الذي ظهر لك عند تأكيد الطلب.");
+      return;
+    }
+
     setLoading(true);
     setError(null);
 
     try {
-      const res = await fetch(`/api/orders/track?orderNumber=${encodeURIComponent(num.trim())}&token=${encodeURIComponent(tok.trim())}`);
+      const res = await fetch(
+        `/api/orders/track?orderNumber=${encodeURIComponent(cleanNum)}&token=${encodeURIComponent(cleanTok)}`
+      );
       const result = await res.json();
 
       if (!res.ok) {
-        throw new Error(result.message || "تعذر العثور على بيانات الطلب.");
+        throw new Error(result.message || "تعذر العثور على بيانات الطلب. تأكد من صحة رقم الطلب ورمز التتبع.");
       }
 
       setData(result.order);
@@ -93,14 +109,20 @@ function TrackingContent() {
   const currentStep = data ? getStepIndex(data.status) : 0;
 
   return (
-    <div className="min-h-screen bg-bg-primary pb-24">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+    <div className="min-h-screen bg-bg-primary">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16">
         {/* Breadcrumb */}
         <nav aria-label="مسار التنقل" className="mb-6 text-xs sm:text-sm text-palette-latte">
           <ol className="flex items-center gap-2">
             <li>
               <Link href="/" className="hover:text-palette-dark-espresso transition-colors">
                 الرئيسية
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li>
+              <Link href="/shop" className="hover:text-palette-dark-espresso transition-colors">
+                المتجر
               </Link>
             </li>
             <li aria-hidden="true">/</li>
@@ -112,20 +134,34 @@ function TrackingContent() {
 
         {/* Page Title */}
         <div className="mb-8 pb-4 border-b border-border-default/80">
-          <h1 className="text-2xl sm:text-3xl font-bold text-palette-dark-espresso">
-            متابعة حالة طلبك
+          <span className="text-xs font-bold text-palette-coffee-brown uppercase tracking-wider block mb-1">
+            خدمة تتبع الطلبات
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-black text-palette-dark-espresso">
+            متابعة حالة طلبك مباشرة
           </h1>
-          <p className="text-xs sm:text-sm text-palette-roasted-brown mt-1">
-            تابع مراحل تجهيز وتوصيل قهوتك طازجة من فرع DR&apos;s Coffee في مدينة السادات.
+          <p className="text-xs sm:text-sm text-palette-roasted-brown mt-1.5 leading-relaxed">
+            تابع مراحل تجهيز وتوصيل قهوتك طازجة من فرع DR&apos;s Coffee بمول تروفال في مدينة السادات.
           </p>
         </div>
 
-        {/* Lookup Card if no token or to search another order */}
+        {/* Lookup Card if no data loaded or to query another order */}
         {(!data || error) && (
           <div className="bg-surface-raised rounded-2xl border border-border-default p-6 sm:p-8 mb-8 shadow-warm-xs">
-            <h2 className="text-base font-bold text-palette-dark-espresso mb-4">
-              إدخال بيانات التتبع
-            </h2>
+            <div className="flex items-center gap-3 mb-4">
+              <span className="w-9 h-9 rounded-xl bg-palette-warm-beige/70 text-palette-coffee-brown flex items-center justify-center font-bold text-base">
+                🔍
+              </span>
+              <div>
+                <h2 className="text-base font-bold text-palette-dark-espresso">
+                  استعلام عن حالة الطلب
+                </h2>
+                <p className="text-xs text-palette-roasted-brown">
+                  أدخل رقم الطلب ورمز التتبع السري الذي تم تزويدك به فور إتمام الشراء.
+                </p>
+              </div>
+            </div>
+
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -135,7 +171,7 @@ function TrackingContent() {
             >
               <div>
                 <label htmlFor="order-num" className="block text-xs font-bold text-palette-dark-espresso mb-1">
-                  رقم الطلب (مثال: DRS-202611-0001)
+                  رقم الطلب (Order Number)
                 </label>
                 <input
                   id="order-num"
@@ -145,13 +181,16 @@ function TrackingContent() {
                   onChange={(e) => setOrderNumber(e.target.value)}
                   placeholder="DRS-202611-0001"
                   required
-                  className="w-full px-4 py-2.5 rounded-xl border border-border-default bg-surface-base text-sm text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-palette-coffee-brown"
+                  className="w-full px-4 py-2.5 rounded-xl border border-border-default bg-surface-base text-sm text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-palette-coffee-brown font-mono"
                 />
+                <span className="text-[11px] text-palette-latte mt-1 block">
+                  يبدأ عادة بـ DRS متبوعاً بسنة وشهر الطلب ورقم مسلسل.
+                </span>
               </div>
 
               <div>
                 <label htmlFor="track-token" className="block text-xs font-bold text-palette-dark-espresso mb-1">
-                  رمز التتبع السري (تم حفظه عند إتمام الطلب)
+                  رمز التتبع السري (Tracking Token)
                 </label>
                 <input
                   id="track-token"
@@ -159,26 +198,44 @@ function TrackingContent() {
                   dir="ltr"
                   value={token}
                   onChange={(e) => setToken(e.target.value)}
-                  placeholder="رمز التتبع"
+                  placeholder="رمز الأمان السري"
                   required
-                  className="w-full px-4 py-2.5 rounded-xl border border-border-default bg-surface-base text-sm text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-palette-coffee-brown"
+                  className="w-full px-4 py-2.5 rounded-xl border border-border-default bg-surface-base text-sm text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-palette-coffee-brown font-mono"
                 />
+                <span className="text-[11px] text-palette-latte mt-1 block">
+                  يحمي خصوصية بياناتك وعنوانك؛ تم حفظه وإظهاره لك فور الضغط على تأكيد الطلب.
+                </span>
               </div>
 
               {error && (
-                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-center gap-2">
-                  <span>⚠</span>
-                  <span>{error}</span>
+                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-2">
+                  <span className="text-sm shrink-0">⚠</span>
+                  <div className="leading-relaxed">
+                    <strong className="block mb-0.5">تعذر العثور على الطلب:</strong>
+                    {error}
+                  </div>
                 </div>
               )}
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-palette-coffee-brown text-palette-soft-cream font-bold text-sm hover:bg-palette-dark-espresso shadow-warm-xs transition-colors disabled:opacity-50"
-              >
-                {loading ? "جاري البحث..." : "استعلام عن الطلب"}
-              </button>
+              <div className="pt-2 flex flex-col sm:flex-row items-center gap-3">
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full sm:w-auto px-7 py-3 rounded-xl bg-palette-coffee-brown text-palette-soft-cream font-bold text-sm hover:bg-palette-dark-espresso shadow-warm-xs transition-colors disabled:opacity-50"
+                >
+                  {loading ? "جاري التحقق والاستعلام..." : "استعلام عن الطلب ⭢"}
+                </button>
+
+                <a
+                  href={`${BRAND_INFO.whatsappUrl}?text=${encodeURIComponent("مرحباً، أود الاستفسار عن حالة طلبي في مدينة السادات.")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full sm:w-auto px-5 py-3 rounded-xl bg-surface-raised border border-border-default hover:border-emerald-600/40 text-xs font-bold text-emerald-800 flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <span>💬</span>
+                  <span>فقدت رمز التتبع؟ استفسر عبر واتساب</span>
+                </a>
+              </div>
             </form>
           </div>
         )}
@@ -196,14 +253,23 @@ function TrackingContent() {
                   <div className="text-xl sm:text-2xl font-black text-palette-dark-espresso font-mono" dir="ltr">
                     {data.orderNumber}
                   </div>
+                  <span className="text-xs text-palette-roasted-brown mt-0.5 block">
+                    العميل: <strong className="text-palette-dark-espresso">{data.customerName}</strong> ({data.maskedPhone})
+                  </span>
                 </div>
                 <div className="sm:text-left">
                   <span className="text-[11px] font-bold text-palette-latte block mb-1">
-                    تاريخ الطلب
+                    تاريخ وتوقيت الطلب
                   </span>
-                  <span className="text-xs sm:text-sm text-palette-roasted-brown">
+                  <span className="text-xs sm:text-sm font-medium text-palette-roasted-brown">
                     {new Date(data.createdAt).toLocaleString("ar-EG")}
                   </span>
+                  <button
+                    onClick={() => setData(null)}
+                    className="block text-[11px] text-palette-coffee-brown hover:underline mt-2 sm:mr-auto"
+                  >
+                    استعلام عن طلب آخر ←
+                  </button>
                 </div>
               </div>
 
@@ -211,20 +277,20 @@ function TrackingContent() {
               {data.status === "cancelled" ? (
                 <div className="my-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-center">
                   <div className="text-base font-bold mb-1">تم إلغاء هذا الطلب</div>
-                  <p className="text-xs text-red-600">
-                    تم إلغاء الطلب من قبل إدارة الفرع أو بناءً على اتصالك الهاتفي.
+                  <p className="text-xs text-red-600 leading-relaxed">
+                    تم إلغاء الطلب بناءً على اتصالك الهاتفي أو لم يتعذر تأكيد العنوان من قبل إدارة فرع السادات.
                   </p>
                 </div>
               ) : (
                 <div className="my-8">
-                  <div className="grid grid-cols-1 sm:grid-cols-5 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-5 gap-3.5">
                     {STATUS_STEPS.map((step, idx) => {
                       const isCompleted = idx <= currentStep;
                       const isCurrent = idx === currentStep;
                       return (
                         <div
                           key={step.key}
-                          className={`relative p-3 rounded-xl border transition-all text-center ${
+                          className={`relative p-3.5 rounded-xl border transition-all text-center ${
                             isCurrent
                               ? "bg-palette-warm-beige/40 border-palette-coffee-brown shadow-warm-xs"
                               : isCompleted
@@ -255,30 +321,36 @@ function TrackingContent() {
               )}
 
               {/* Delivery & Payment Note */}
-              <div className="p-4 rounded-xl bg-palette-warm-beige/30 border border-palette-coffee-brown/20 text-xs text-palette-dark-espresso space-y-1">
+              <div className="p-4 rounded-xl bg-palette-warm-beige/30 border border-palette-coffee-brown/20 text-xs text-palette-dark-espresso space-y-1.5">
                 <div className="font-bold flex items-center gap-1.5">
                   <span>ℹ</span>
-                  <span>طريقة الدفع ومصاريف التوصيل:</span>
+                  <span>العنوان ومصاريف التوصيل والدفع:</span>
                 </div>
-                <p className="text-palette-roasted-brown leading-relaxed">
-                  طريقة الدفع: <strong>الدفع نقداً عند الاستلام (COD) فقط</strong>.
+                <div className="text-palette-roasted-brown leading-relaxed space-y-1">
+                  <div>
+                    العنوان المسجل: <strong>{data.deliveryAddress}</strong>
+                    {data.deliveryNotes && ` (${data.deliveryNotes})`}
+                  </div>
+                  <div>
+                    طريقة الدفع: <strong>الدفع نقداً عند الاستلام (COD) فقط</strong>.
+                  </div>
                   {!data.deliveryFeeConfirmed ? (
-                    <span className="block text-amber-800 mt-1">
-                      مصاريف التوصيل داخل السادات: <strong>بانتظار التأكيد الهاتفي من المتجر</strong>.
-                    </span>
+                    <div className="text-amber-800 font-medium">
+                      مصاريف التوصيل: <strong>بانتظار التأكيد الهاتفي من المتجر</strong>.
+                    </div>
                   ) : (
-                    <span className="block text-emerald-800 mt-1">
-                      تم تأكيد مصاريف التوصيل: <strong>{data.deliveryFee} جنيه</strong> | حالة الدفع: <strong>{data.paymentStatus === "collected" ? "تم التحصيل" : "مستحق عند الاستلام"}</strong>
-                    </span>
+                    <div className="text-emerald-800 font-medium">
+                      تم تأكيد مصاريف التوصيل: <strong>{data.deliveryFee} جنيه</strong> | حالة التحصيل: <strong>{data.paymentStatus === "collected" ? "تم التحصيل بنجاح" : "مستحق عند التسليم"}</strong>
+                    </div>
                   )}
-                </p>
+                </div>
               </div>
             </div>
 
             {/* Order Items Snapshot */}
             <div className="bg-surface-raised rounded-2xl border border-border-default p-6 sm:p-8 shadow-warm-xs">
               <h3 className="text-base font-bold text-palette-dark-espresso pb-3 mb-4 border-b border-border-subtle">
-                أصناف الطلب ({data.items.length})
+                أصناف الطلب المحجوزة ({data.items.length})
               </h3>
               <div className="divide-y divide-border-subtle">
                 {data.items.map((item) => (
@@ -288,7 +360,7 @@ function TrackingContent() {
                         {item.product_name_ar_snapshot}
                       </div>
                       <div className="text-[11px] text-palette-latte">
-                        {item.variant_label_ar_snapshot} × {item.quantity}
+                        {item.variant_label_ar_snapshot} × {item.quantity} ({item.unit_price_snapshot} ج.م للعبوة)
                       </div>
                     </div>
                     <div className="font-bold text-palette-dark-espresso">
@@ -305,43 +377,69 @@ function TrackingContent() {
                   <span className="font-bold text-palette-dark-espresso">{data.subtotal} جنيه</span>
                 </div>
                 <div className="flex justify-between text-palette-roasted-brown">
-                  <span>مصاريف التوصيل (السادات):</span>
+                  <span>مصاريف التوصيل داخل السادات:</span>
                   <span>
                     {data.deliveryFeeConfirmed
                       ? `${data.deliveryFee} جنيه`
-                      : "تُحدد بالاتصال الهاتفي"}
+                      : "تُحدد بالاتصال الهاتفي من المتجر"}
                   </span>
                 </div>
                 <div className="flex justify-between text-base font-black text-palette-dark-espresso pt-2 border-t border-border-subtle">
-                  <span>الإجمالي:</span>
+                  <span>الإجمالي المستحق:</span>
                   <span>
                     {data.deliveryFeeConfirmed && data.total !== null
                       ? `${data.total} جنيه`
-                      : `${data.subtotal} جنيه (بدون التوصيل)`}
+                      : `${data.subtotal} جنيه + مصاريف التوصيل`}
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Store Contact & Cancellation Policy */}
-            <div className="p-4 rounded-xl bg-surface-base border border-border-subtle text-center text-xs text-palette-latte space-y-1">
-              <p>
-                لأي استفسار أو لطلب إلغاء الطلب، يرجى التواصل هاتفياً مع فرع مدينة السادات.
-              </p>
-              <p className="font-semibold text-palette-dark-espresso">
-                خدمة العملاء: 01012345678 (متاح طوال ساعات العمل)
-              </p>
+            {/* Store Contact & Cancellation Action */}
+            <div className="p-5 rounded-2xl bg-surface-raised border border-border-default flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="text-center sm:text-right">
+                <h4 className="text-xs sm:text-sm font-bold text-palette-dark-espresso mb-1">
+                  هل تحتاج لتعديل عنوانك أو الاستفسار هاتفياً؟
+                </h4>
+                <p className="text-[11px] sm:text-xs text-palette-roasted-brown">
+                  خدمة عملاء فرع تروفال مول متاحة يومياً: {BRAND_INFO.phoneFormatted}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2.5 w-full sm:w-auto">
+                <a
+                  href={`tel:${BRAND_INFO.phone}`}
+                  className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-surface-base border border-border-default hover:bg-white text-xs font-bold text-palette-dark-espresso text-center transition-colors"
+                >
+                  اتصال هاتفياً 📞
+                </a>
+                <a
+                  href={`${BRAND_INFO.whatsappUrl}?text=${encodeURIComponent(`مرحباً DR's Coffee، أستفسر بخصوص طلبي رقم ${data.orderNumber}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-bold text-center transition-colors shadow-xs"
+                >
+                  واتساب الطلب 💬
+                </a>
+              </div>
             </div>
           </div>
         )}
       </div>
+
+      {/* Contextual Navigation / Continue Exploring */}
+      <ContinueExploring
+        preset="track"
+        title="واصل رحلتك مع DR's Coffee"
+        subtitle="اطلع على سياسة التوصيل الكاملة أو استكشف أصنافاً وتوليفات بن إضافية."
+      />
     </div>
   );
 }
 
 export default function TrackOrderPage() {
   return (
-    <Suspense fallback={<div className="p-12 text-center text-sm text-palette-latte">جاري التحميل...</div>}>
+    <Suspense fallback={<div className="p-16 text-center text-sm text-palette-latte">جاري تحميل صفحة التتبع...</div>}>
       <TrackingContent />
     </Suspense>
   );

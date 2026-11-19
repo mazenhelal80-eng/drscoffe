@@ -7,6 +7,7 @@ import { Product, ProductWeightKey, WEIGHT_OPTIONS, formatPrice } from "@/lib/da
 import { useCart } from "@/lib/context/CartContext";
 import Breadcrumbs from "./Breadcrumbs";
 import ProductCard from "@/components/shop/ProductCard";
+import { ContinueExploring } from "@/components/shared/ContinueExploring";
 
 interface ProductDetailsViewProps {
   product: Product;
@@ -313,6 +314,13 @@ export default function ProductDetailsView({
         )}
 
       </div>
+
+      {/* Contextual Exploration */}
+      <ContinueExploring
+        preset="shop"
+        title="استمر في استكشاف خدمات DR's Coffee"
+        subtitle="تعرف على سياسة التوصيل بالسادات، أو تتبع شحنتك، أو استفسر عن خدمات توريد الكافيهات."
+      />
     </div>
   );
 }

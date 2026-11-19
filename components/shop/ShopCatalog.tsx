@@ -7,6 +7,7 @@ import CategoryFilter from "./CategoryFilter";
 import CatalogControls from "./CatalogControls";
 import ProductCard from "./ProductCard";
 import EmptyState from "./EmptyState";
+import { ContinueExploring } from "@/components/shared/ContinueExploring";
 
 // Helper to normalize Arabic text for search matching
 function normalizeArabic(text: string): string {
@@ -128,6 +129,13 @@ export default function ShopCatalog() {
 
         </div>
       </div>
+
+      {/* Contextual Exploration */}
+      <ContinueExploring
+        preset="shop"
+        title="استمر في استكشاف تجربة DR's Coffee"
+        subtitle="تعرف على آلية وسياسة التوصيل بالسادات، أو تتبع شحنتك، أو استفسر عن توريد الجملة للكافيهات."
+      />
     </div>
   );
 }

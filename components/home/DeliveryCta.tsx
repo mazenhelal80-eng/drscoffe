@@ -87,7 +87,7 @@ export default function DeliveryCta() {
         </div>
 
         {/* Action Buttons Row */}
-        <div className="text-center flex flex-col sm:flex-row items-center justify-center gap-4">
+        <div className="text-center flex flex-col sm:flex-row items-center justify-center gap-4 mb-4">
           <a
             href="https://wa.me/201038314642"
             target="_blank"
@@ -104,6 +104,17 @@ export default function DeliveryCta() {
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-surface-raised hover:bg-white text-palette-dark-espresso border border-border-default hover:border-palette-coffee-brown font-semibold text-sm transition-all duration-200"
           >
             <span>تصفح أصناف الكتالوج أولاً</span>
+          </Link>
+        </div>
+
+        <div className="text-center">
+          <Link
+            href="/delivery"
+            prefetch={false}
+            className="text-xs font-semibold text-palette-coffee-brown hover:underline inline-flex items-center gap-1"
+          >
+            <span>تعرف على تفاصيل وشروط التوصيل والدفع نقداً عند الاستلام</span>
+            <span aria-hidden="true">←</span>
           </Link>
         </div>
 

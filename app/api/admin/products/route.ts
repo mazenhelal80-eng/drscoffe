@@ -12,20 +12,12 @@ import type { Database } from '@/types/database';
 
 type VariantUpdate = Database['public']['Tables']['product_variants']['Update'];
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
-    let adminUser = null;
     try {
-      adminUser = await requireAdmin(['super_admin', 'store_manager', 'branch_tablet']);
+      await requireAdmin(['super_admin', 'store_manager', 'branch_tablet']);
     } catch {
-      const authHeader = request.headers.get('authorization');
-      if (process.env.NODE_ENV === 'development' && authHeader === 'Bearer dev-admin-token') {
-        adminUser = { userId: 'dev-admin', email: 'admin@drscoffee.com', role: 'store_manager', isActive: true };
-      }
-    }
-
-    if (!adminUser) {
-      return NextResponse.json({ error: 'UNAUTHORIZED' }, { status: 401 });
+      return NextResponse.json({ error: 'UNAUTHORIZED', message: 'يرجى تسجيل الدخول بحساب الإدارة أولاً.' }, { status: 401 });
     }
 
     if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
@@ -86,19 +78,11 @@ export async function GET(request: Request) {
 export async function PATCH(request: Request) {
   try {
     // Only super_admin or store_manager can modify catalog (branch_tablet is restricted)
-    let adminUser = null;
     try {
-      adminUser = await requireAdmin(['super_admin', 'store_manager']);
+      await requireAdmin(['super_admin', 'store_manager']);
     } catch {
-      const authHeader = request.headers.get('authorization');
-      if (process.env.NODE_ENV === 'development' && authHeader === 'Bearer dev-admin-token') {
-        adminUser = { userId: 'dev-admin', email: 'admin@drscoffee.com', role: 'store_manager', isActive: true };
-      }
-    }
-
-    if (!adminUser) {
       return NextResponse.json(
-        { error: 'FORBIDDEN', message: 'تعديل المنتجات متاح لمدير المتجر فقط.' },
+        { error: 'FORBIDDEN', message: 'تعديل المنتجات متاح للمدير العام ومدير المتجر فقط.' },
         { status: 403 }
       );
     }

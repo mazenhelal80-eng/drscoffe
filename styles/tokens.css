@@ -9,18 +9,22 @@
 
 :root {
   /* ─────────────────────────────────────────
-     1. OFFICIAL APPROVED BRAND PALETTE
+     1. OFFICIAL APPROVED BRAND PALETTE (RICH & SATURATED)
   ───────────────────────────────────────── */
   --palette-deep-espresso: #2D1D13; /* Primary dark: text, navbar, footer */
-  --palette-coffee-brown:  #765333; /* Primary brand: CTAs, key elements */
-  --palette-warm-gold:     #B99A79; /* Secondary accent: badges, borders */
-  --palette-sand:          #D8C1A7; /* Neutral accent: active states, borders */
-  --palette-cream:         #F5E8DA; /* Warm section backgrounds, hero */
-  --palette-soft-ivory:    #FAF6F0; /* Primary page background, light text */
+  --palette-coffee-brown:  #765333; /* Rich Coffee Brown: primary brand, CTAs */
+  --palette-warm-caramel:  #A87545; /* Warm Caramel: rich saturated accent, highlights */
+  --palette-muted-gold:    #B99A79; /* Muted Gold: borders, badges, fine accents */
+  --palette-warm-gold:     #B99A79; /* Alias for muted gold */
+  --palette-sand:          #D8C1A7; /* Sand: neutral active states, borders */
+  --palette-cream:         #F5E8DA; /* Warm Cream: section backgrounds, hero */
+  --palette-warm-cream:    #F5E8DA; /* Alias for warm cream */
+  --palette-soft-ivory:    #FAF6F0; /* Ivory: primary page background, light text */
+  --palette-ivory:         #FAF6F0; /* Alias for ivory */
 
   /* Compatibility & Semantic Aliases */
   --palette-dark-espresso: var(--palette-deep-espresso);
-  --palette-latte:         var(--palette-warm-gold);
+  --palette-latte:         var(--palette-warm-caramel);
   --palette-warm-beige:    var(--palette-cream);
   --palette-soft-cream:    var(--palette-soft-ivory);
   --palette-roasted-brown: #594536; /* Supporting rich brown */
@@ -61,7 +65,8 @@
      5. COLOR — SEMANTIC: BRAND ROLES
   ───────────────────────────────────────── */
   --color-brand-primary:   var(--palette-coffee-brown);  /* #765333 */
-  --color-brand-secondary: var(--palette-warm-gold);     /* #B99A79 */
+  --color-brand-caramel:   var(--palette-warm-caramel);  /* #A87545 - Rich Warm Accent */
+  --color-brand-secondary: var(--palette-muted-gold);     /* #B99A79 */
   --color-brand-espresso:  var(--palette-deep-espresso); /* #2D1D13 */
   --color-brand-dark:      var(--palette-roasted-brown); /* #594536 */
   --color-brand-cream:     var(--palette-cream);         /* #F5E8DA */
@@ -70,22 +75,22 @@
      6. COLOR — SEMANTIC: BORDERS
   ───────────────────────────────────────── */
   --color-border-default:  var(--palette-sand);          /* #D8C1A7 */
-  --color-border-subtle:   #E8D7C3;
-  --color-border-strong:   var(--palette-warm-gold);     /* #B99A79 */
-  --color-border-dark:     rgba(216, 193, 167, 0.25);
+  --color-border-subtle:   #E2CFBC;
+  --color-border-strong:   var(--palette-warm-caramel);  /* #A87545 */
+  --color-border-dark:     rgba(168, 117, 69, 0.35);
 
   /* ─────────────────────────────────────────
      7. COLOR — SEMANTIC: BUTTONS & CTAs
   ───────────────────────────────────────── */
   --color-btn-primary-bg:         var(--palette-coffee-brown);  /* #765333 */
   --color-btn-primary-text:       var(--palette-soft-ivory);    /* #FAF6F0 */
-  --color-btn-primary-hover:      var(--palette-roasted-brown); /* #594536 */
+  --color-btn-primary-hover:      var(--palette-warm-caramel);  /* #A87545 - Rich saturated hover */
   --color-btn-primary-pressed:    var(--palette-deep-espresso); /* #2D1D13 */
 
   --color-btn-secondary-bg:       var(--palette-soft-ivory);    /* #FAF6F0 */
   --color-btn-secondary-border:   var(--palette-coffee-brown);  /* #765333 */
   --color-btn-secondary-text:     var(--palette-deep-espresso); /* #2D1D13 */
-  --color-btn-secondary-hover-bg: var(--palette-coffee-brown);  /* #765333 */
+  --color-btn-secondary-hover-bg: var(--palette-warm-caramel);  /* #A87545 */
   --color-btn-secondary-hover-text: var(--palette-soft-ivory);  /* #FAF6F0 */
 
   /* ─────────────────────────────────────────

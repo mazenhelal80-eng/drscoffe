@@ -7,6 +7,8 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 
 interface Variant {
   id?: string;
@@ -30,17 +32,27 @@ interface AdminProduct {
 }
 
 export default function AdminProductsPage() {
+  const router = useRouter();
   const [products, setProducts] = useState<AdminProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const handleSignOut = async () => {
+    try {
+      const supabase = createClient();
+      await supabase.auth.signOut();
+      router.push("/admin/login");
+      router.refresh();
+    } catch {
+      router.push("/admin/login");
+    }
+  };
 
   const fetchProducts = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/admin/products", {
-        headers: { Authorization: "Bearer dev-admin-token" },
-      });
+      const res = await fetch("/api/admin/products");
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "فشل تحميل المنتجات.");
       setProducts(data.products || []);
@@ -81,6 +93,12 @@ export default function AdminProductsPage() {
             className="px-3 py-1.5 rounded-lg border border-border-default bg-surface-base text-xs font-semibold text-palette-roasted-brown hover:bg-surface-raised transition-colors cursor-pointer"
           >
             🔄 تحديث
+          </button>
+          <button
+            onClick={handleSignOut}
+            className="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 text-xs font-bold hover:bg-red-100 transition-colors cursor-pointer"
+          >
+            تسجيل خروج
           </button>
         </div>
       </header>
