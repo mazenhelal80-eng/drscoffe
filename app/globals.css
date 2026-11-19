@@ -1,0 +1,225 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/* ─────────────────────────────────────────────────────────────
+   TAILWIND CSS v4 THEME CONFIGURATION
+   Map design tokens directly into Tailwind utility classes
+   ───────────────────────────────────────────────────────────── */
+@theme {
+  /* 1. Official Approved Brand Palette */
+  --color-deep-espresso: #2D1D13;
+  --color-coffee-brown: #765333;
+  --color-warm-gold: #B99A79;
+  --color-sand: #D8C1A7;
+  --color-cream: #F5E8DA;
+  --color-soft-ivory: #FAF6F0;
+
+  /* Aliases & Compatibility tokens (ensures ALL existing components work) */
+  --color-palette-deep-espresso: #2D1D13;
+  --color-palette-dark-espresso: #2D1D13;
+  --color-palette-coffee-brown: #765333;
+  --color-palette-warm-gold: #B99A79;
+  --color-palette-latte: #B99A79;
+  --color-palette-sand: #D8C1A7;
+  --color-palette-cream: #F5E8DA;
+  --color-palette-warm-beige: #F5E8DA;
+  --color-palette-soft-cream: #FAF6F0;
+  --color-palette-soft-ivory: #FAF6F0;
+  --color-palette-roasted-brown: #594536;
+
+  /* 2. Semantic Backgrounds & Surfaces */
+  --color-bg-primary: var(--color-bg-primary);
+  --color-bg-secondary: var(--color-bg-secondary);
+  --color-bg-hero: var(--color-bg-hero);
+  --color-surface: var(--color-surface);
+  --color-surface-raised: var(--color-surface-raised);
+  --color-surface-dark: var(--color-surface-dark);
+
+  /* 3. Semantic Text Colors */
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-muted: var(--color-text-muted);
+  --color-text-light: var(--color-text-light);
+  --color-text-sand: var(--color-text-sand);
+  --color-text-inverse: var(--color-text-inverse);
+
+  /* 4. Semantic Navbar Tokens */
+  --color-nav-bg: #2D1D13;
+  --color-nav-text: #FAF6F0;
+  --color-nav-hover: #D8C1A7;
+  --color-nav-active: #D8C1A7;
+
+  /* 5. Semantic Brand Roles */
+  --color-brand-primary: var(--color-brand-primary);
+  --color-brand-secondary: var(--color-brand-secondary);
+  --color-brand-dark: var(--color-brand-dark);
+  --color-brand-darker: var(--color-brand-espresso);
+  --color-brand-light: var(--color-brand-cream);
+
+  /* 6. Semantic Borders */
+  --color-border-default: var(--color-border-default);
+  --color-border-subtle: var(--color-border-subtle);
+  --color-border-strong: var(--color-border-strong);
+  --color-border-dark: var(--color-border-dark);
+
+  /* 7. Semantic Buttons & Interactive */
+  --color-btn-primary-bg: var(--color-btn-primary-bg);
+  --color-btn-primary-text: var(--color-btn-primary-text);
+  --color-btn-primary-hover: var(--color-btn-primary-hover);
+  --color-btn-primary-pressed: var(--color-btn-primary-pressed);
+  --color-btn-secondary-border: var(--color-btn-secondary-border);
+  --color-btn-secondary-text: var(--color-btn-secondary-text);
+  --color-btn-secondary-hover-bg: var(--color-btn-secondary-hover-bg);
+
+  /* 8. States & Feedback */
+  --color-hover-overlay: var(--color-hover-overlay);
+  --color-focus-ring: var(--color-focus-ring);
+  --color-disabled-bg: var(--color-disabled-bg);
+  --color-disabled-text: var(--color-disabled-text);
+  --color-success: var(--color-success);
+  --color-success-bg: var(--color-success-bg);
+  --color-error: var(--color-error);
+  --color-error-bg: var(--color-error-bg);
+  --color-warning: var(--color-warning);
+  --color-warning-bg: var(--color-warning-bg);
+  --color-info: var(--color-info);
+  --color-info-bg: var(--color-info-bg);
+
+  /* Typography Families */
+  --font-arabic: var(--font-arabic);
+  --font-editorial: var(--font-editorial);
+  --font-sans: var(--font-arabic);
+  --font-serif: var(--font-editorial);
+
+  /* Font Weights */
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Spacing Scale Extensions */
+  --spacing-18: 4.5rem;
+  --spacing-22: 5.5rem;
+
+  /* Border Radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  /* Warm-Toned Restrained Shadows */
+  --shadow-warm-xs: 0 1px 3px rgba(45, 29, 19, 0.06);
+  --shadow-warm-sm: 0 2px 8px rgba(45, 29, 19, 0.08);
+  --shadow-warm-md: 0 4px 16px rgba(45, 29, 19, 0.10);
+  --shadow-warm-lg: 0 8px 32px rgba(45, 29, 19, 0.12);
+  --shadow-warm-xl: 0 16px 48px rgba(45, 29, 19, 0.14);
+
+  /* Breakpoints */
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1440px;
+
+  /* Transitions */
+  --transition-duration-fast: 150ms;
+  --transition-duration-normal: 200ms;
+  --transition-duration-slow: 300ms;
+  --transition-duration-slower: 500ms;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   GLOBAL STYLES & ARABIC / RTL EDITORIAL DEFAULTS
+   ───────────────────────────────────────────────────────────── */
+:root {
+  color-scheme: light;
+}
+
+html {
+  font-family: var(--font-arabic);
+  direction: rtl;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+}
+
+body {
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-family: var(--font-arabic);
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  line-height: var(--leading-body);
+  text-rendering: optimizeLegibility;
+}
+
+/* RTL-aware selection highlight */
+::selection {
+  background-color: var(--palette-cream);
+  color: var(--palette-deep-espresso);
+}
+
+/* Editorial typography for English words, dates, badges, and accents */
+.font-editorial {
+  font-family: var(--font-editorial);
+  letter-spacing: var(--tracking-normal);
+}
+
+.font-arabic {
+  font-family: var(--font-arabic);
+}
+
+/* Brand container utilities */
+.container-drs {
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--page-margin-mobile);
+  padding-right: var(--page-margin-mobile);
+}
+
+@media (min-width: 768px) {
+  .container-drs {
+    padding-left: var(--page-margin-tablet);
+    padding-right: var(--page-margin-tablet);
+  }
+}
+
+@media (min-width: 1024px) {
+  .container-drs {
+    max-width: var(--container-xl);
+    padding-left: var(--page-margin-desktop);
+    padding-right: var(--page-margin-desktop);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   HERO VIDEO STAGE & LOGO ANIMATION STYLES
+   ───────────────────────────────────────────────────────────── */
+.hero-video-stage {
+  height: clamp(240px, 33vh, 310px);
+  width: auto;
+  aspect-ratio: 9 / 16;
+}
+
+@media (max-width: 767px) {
+  .hero-video-stage {
+    height: auto;
+    width: clamp(210px, 62vw, 265px);
+    aspect-ratio: 9 / 16;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-video-element {
+    display: none !important;
+  }
+  .hero-fallback-element {
+    display: block !important;
+  }
+}

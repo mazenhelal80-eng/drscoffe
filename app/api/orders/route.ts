@@ -1,0 +1,193 @@
+// ==============================================================================
+// DR's Coffee — Order Placement API Route
+// File: app/api/orders/route.ts
+// Handles trusted order submission via PostgreSQL RPC create_order_v1.
+// ==============================================================================
+
+import { NextResponse } from 'next/server';
+import { getAdminClient } from '@/lib/supabase/admin';
+import { generateTrackingToken, hashTrackingToken } from '@/lib/security/tracking';
+import { checkRateLimit, getClientIp } from '@/lib/security/rate-limit';
+
+interface OrderCreationResult {
+  orderId: string;
+  orderNumber: string;
+  status: string;
+  subtotal: number;
+  deliveryFee: number | null;
+  total: number | null;
+  createdAt: string;
+}
+
+interface RequestItem {
+  productId: string;
+  variantKey: string;
+  quantity: number;
+}
+
+const PHONE_REGEX = /^01[0125][0-9]{8}$/;
+
+export async function POST(request: Request) {
+  try {
+    // 1. Rate Limiting Check: max 5 orders per 10 minutes per IP
+    const clientIp = getClientIp(request.headers);
+    const rateLimit = checkRateLimit(`order_submit:${clientIp}`, {
+      limit: 5,
+      windowSeconds: 600,
+    });
+
+    if (!rateLimit.success) {
+      return NextResponse.json(
+        {
+          error: 'RATE_LIMIT_EXCEEDED',
+          message: 'تم تجاوز الحد الأقصى للمحاولات. يرجى الانتظار بضع دقائق قبل إرسال طلب جديد.',
+          resetSeconds: rateLimit.resetSeconds,
+        },
+        { status: 429 }
+      );
+    }
+
+    // 2. Parse & Validate Payload
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        { error: 'INVALID_JSON', message: 'صيغة البيانات غير صحيحة.' },
+        { status: 400 }
+      );
+    }
+
+    const customerName = typeof body.customerName === 'string' ? body.customerName.trim() : '';
+    const customerPhone = typeof body.customerPhone === 'string' ? body.customerPhone.trim() : '';
+    const deliveryAddress = typeof body.deliveryAddress === 'string' ? body.deliveryAddress.trim() : '';
+    const deliveryNotes = typeof body.deliveryNotes === 'string' ? body.deliveryNotes.trim() : null;
+    const items = Array.isArray(body.items) ? body.items : [];
+
+    if (!customerName || customerName.length < 3) {
+      return NextResponse.json(
+        { error: 'INVALID_NAME', message: 'يرجى إدخال اسم العميل بالكامل (3 أحرف على الأقل).' },
+        { status: 400 }
+      );
+    }
+
+    if (!customerPhone || !PHONE_REGEX.test(customerPhone)) {
+      return NextResponse.json(
+        {
+          error: 'INVALID_PHONE',
+          message: 'يرجى إدخال رقم هاتف محمول مصري صحيح (11 رقماً يبدأ بـ 010 أو 011 أو 012 أو 015).',
+        },
+        { status: 400 }
+      );
+    }
+
+    if (!deliveryAddress || deliveryAddress.length < 5) {
+      return NextResponse.json(
+        {
+          error: 'INVALID_ADDRESS',
+          message: 'يرجى إدخال عنوان التوصيل بالتفصيل داخل مدينة السادات (5 أحرف على الأقل).',
+        },
+        { status: 400 }
+      );
+    }
+
+    if (items.length === 0) {
+      return NextResponse.json(
+        { error: 'EMPTY_CART', message: 'لا يمكن إتمام الطلب بدون وجود منتجات في السلة.' },
+        { status: 400 }
+      );
+    }
+
+    // Validate each line item structure
+    for (const item of items) {
+      if (!item.productId || typeof item.productId !== 'string') {
+        return NextResponse.json(
+          { error: 'INVALID_ITEM', message: 'بيانات المنتج غير صحيحة.' },
+          { status: 400 }
+        );
+      }
+      if (!item.variantKey || typeof item.variantKey !== 'string') {
+        return NextResponse.json(
+          { error: 'INVALID_VARIANT', message: 'يرجى تحديد وزن المنتج.' },
+          { status: 400 }
+        );
+      }
+      const qty = Number(item.quantity);
+      if (!Number.isInteger(qty) || qty <= 0 || qty > 99) {
+        return NextResponse.json(
+          { error: 'INVALID_QUANTITY', message: 'الكمية المطلوبة غير صحيحة.' },
+          { status: 400 }
+        );
+      }
+    }
+
+    // 3. Check Supabase Environment Readiness
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      return NextResponse.json(
+        {
+          error: 'DATABASE_NOT_CONFIGURED',
+          message: 'قاعدة البيانات غير متصلة حالياً. يرجى ضبط مفاتيح Supabase في ملف .env.local.',
+        },
+        { status: 503 }
+      );
+    }
+
+    // 4. Generate High-Entropy Tracking Token and its SHA-256 Hash
+    const trackingToken = generateTrackingToken();
+    const trackingTokenHash = hashTrackingToken(trackingToken);
+
+    // 5. Invoke create_order_v1 RPC via Privileged Service-Role Client
+    const adminClient = getAdminClient();
+    const rpcPayload = {
+      customerName,
+      customerPhone,
+      deliveryAddress,
+      deliveryNotes,
+      items: (items as RequestItem[]).map((it) => ({
+        productId: it.productId,
+        variantKey: it.variantKey,
+        quantity: it.quantity,
+      })),
+    };
+
+    const { data, error } = await adminClient.rpc('create_order_v1', {
+      p_payload: rpcPayload,
+      p_tracking_token_hash: trackingTokenHash,
+    });
+
+    if (error) {
+      console.error('create_order_v1 RPC error:', error);
+      return NextResponse.json(
+        {
+          error: 'ORDER_CREATION_FAILED',
+          message: error.message || 'حدث خطأ أثناء حفظ الطلب في قاعدة البيانات.',
+        },
+        { status: 400 }
+      );
+    }
+
+    const orderRes = data as unknown as OrderCreationResult;
+
+    // 6. Return successful response with raw trackingToken
+    return NextResponse.json({
+      success: true,
+      order: {
+        orderId: orderRes.orderId,
+        orderNumber: orderRes.orderNumber,
+        status: orderRes.status,
+        subtotal: orderRes.subtotal,
+        deliveryFee: orderRes.deliveryFee,
+        total: orderRes.total,
+        trackingToken,
+        createdAt: orderRes.createdAt,
+      },
+    });
+  } catch (err: unknown) {
+    console.error('Unhandled order submission error:', err);
+    const message = err instanceof Error ? err.message : 'حدث خطأ غير متوقع في الخادم.';
+    return NextResponse.json(
+      { error: 'INTERNAL_ERROR', message },
+      { status: 500 }
+    );
+  }
+}

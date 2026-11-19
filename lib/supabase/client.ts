@@ -1,0 +1,21 @@
+// ==============================================================================
+// DR's Coffee — Browser Supabase Client
+// File: lib/supabase/client.ts
+// Safe for public client-side browser usage. Uses anonymous key only.
+// ==============================================================================
+
+import { createBrowserClient } from '@supabase/ssr';
+import type { Database } from '@/types/database';
+
+export function createClient() {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (!supabaseUrl || !supabaseAnonKey) {
+    throw new Error(
+      'Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY environment variables.'
+    );
+  }
+
+  return createBrowserClient<Database>(supabaseUrl, supabaseAnonKey);
+}

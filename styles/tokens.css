@@ -1,0 +1,297 @@
+/* ============================================================
+   DR'S COFFEE — DESIGN TOKENS
+   styles/tokens.css
+
+   Single source of truth for all CSS custom property values.
+   Preserves 100% of the approved brand guidelines.
+   Direction: RTL by default | Arabic-first
+   ============================================================ */
+
+:root {
+  /* ─────────────────────────────────────────
+     1. OFFICIAL APPROVED BRAND PALETTE
+  ───────────────────────────────────────── */
+  --palette-deep-espresso: #2D1D13; /* Primary dark: text, navbar, footer */
+  --palette-coffee-brown:  #765333; /* Primary brand: CTAs, key elements */
+  --palette-warm-gold:     #B99A79; /* Secondary accent: badges, borders */
+  --palette-sand:          #D8C1A7; /* Neutral accent: active states, borders */
+  --palette-cream:         #F5E8DA; /* Warm section backgrounds, hero */
+  --palette-soft-ivory:    #FAF6F0; /* Primary page background, light text */
+
+  /* Compatibility & Semantic Aliases */
+  --palette-dark-espresso: var(--palette-deep-espresso);
+  --palette-latte:         var(--palette-warm-gold);
+  --palette-warm-beige:    var(--palette-cream);
+  --palette-soft-cream:    var(--palette-soft-ivory);
+  --palette-roasted-brown: #594536; /* Supporting rich brown */
+
+  /* ─────────────────────────────────────────
+     2. COLOR — SEMANTIC: BACKGROUNDS & SURFACES
+  ───────────────────────────────────────── */
+  --color-bg-primary:      var(--palette-soft-ivory);    /* #FAF6F0 - Main page background */
+  --color-bg-secondary:    var(--palette-cream);         /* #F5E8DA - Alternating sections & hero */
+  --color-bg-hero:         var(--palette-cream);         /* #F5E8DA - Clean warm cream hero */
+  --color-surface:         var(--palette-soft-ivory);    /* #FAF6F0 - Cards and containers */
+  --color-surface-raised:  #FFFFFF;                      /* #FFFFFF - Elevated cards & modals */
+  --color-surface-dark:    var(--palette-deep-espresso); /* #2D1D13 - Dark accent surfaces */
+
+  /* ─────────────────────────────────────────
+     3. COLOR — SEMANTIC: TEXT
+  ───────────────────────────────────────── */
+  --color-text-primary:    var(--palette-deep-espresso); /* #2D1D13 - Primary dark text */
+  --color-text-secondary:  var(--palette-roasted-brown); /* #594536 - Subtitles & descriptions */
+  --color-text-muted:      var(--palette-coffee-brown);  /* #765333 - Muted text with strong contrast */
+  --color-text-light:      var(--palette-soft-ivory);    /* #FAF6F0 - High contrast text on dark bgs */
+  --color-text-sand:       var(--palette-sand);          /* #D8C1A7 - Nav active/hover states */
+  --color-text-inverse:    var(--palette-soft-ivory);    /* #FAF6F0 - Inverted text */
+
+  /* ─────────────────────────────────────────
+     4. COLOR — SEMANTIC: NAVBAR (High Contrast)
+  ───────────────────────────────────────── */
+  --color-nav-bg:          var(--palette-deep-espresso); /* #2D1D13 - Deep Espresso */
+  --color-nav-text:        var(--palette-soft-ivory);    /* #FAF6F0 - Clearly readable nav text */
+  --color-nav-hover:       var(--palette-sand);          /* #D8C1A7 - Hover state */
+  --color-nav-active:      var(--palette-sand);          /* #D8C1A7 - Active state */
+  --color-nav-border:      rgba(185, 154, 121, 0.25);   /* Warm gold subtle divider */
+  --color-nav-icon:        var(--palette-soft-ivory);    /* #FAF6F0 */
+  --color-nav-badge-bg:    var(--palette-sand);          /* #D8C1A7 */
+  --color-nav-badge-text:  var(--palette-deep-espresso); /* #2D1D13 */
+
+  /* ─────────────────────────────────────────
+     5. COLOR — SEMANTIC: BRAND ROLES
+  ───────────────────────────────────────── */
+  --color-brand-primary:   var(--palette-coffee-brown);  /* #765333 */
+  --color-brand-secondary: var(--palette-warm-gold);     /* #B99A79 */
+  --color-brand-espresso:  var(--palette-deep-espresso); /* #2D1D13 */
+  --color-brand-dark:      var(--palette-roasted-brown); /* #594536 */
+  --color-brand-cream:     var(--palette-cream);         /* #F5E8DA */
+
+  /* ─────────────────────────────────────────
+     6. COLOR — SEMANTIC: BORDERS
+  ───────────────────────────────────────── */
+  --color-border-default:  var(--palette-sand);          /* #D8C1A7 */
+  --color-border-subtle:   #E8D7C3;
+  --color-border-strong:   var(--palette-warm-gold);     /* #B99A79 */
+  --color-border-dark:     rgba(216, 193, 167, 0.25);
+
+  /* ─────────────────────────────────────────
+     7. COLOR — SEMANTIC: BUTTONS & CTAs
+  ───────────────────────────────────────── */
+  --color-btn-primary-bg:         var(--palette-coffee-brown);  /* #765333 */
+  --color-btn-primary-text:       var(--palette-soft-ivory);    /* #FAF6F0 */
+  --color-btn-primary-hover:      var(--palette-roasted-brown); /* #594536 */
+  --color-btn-primary-pressed:    var(--palette-deep-espresso); /* #2D1D13 */
+
+  --color-btn-secondary-bg:       var(--palette-soft-ivory);    /* #FAF6F0 */
+  --color-btn-secondary-border:   var(--palette-coffee-brown);  /* #765333 */
+  --color-btn-secondary-text:     var(--palette-deep-espresso); /* #2D1D13 */
+  --color-btn-secondary-hover-bg: var(--palette-coffee-brown);  /* #765333 */
+  --color-btn-secondary-hover-text: var(--palette-soft-ivory);  /* #FAF6F0 */
+
+  /* ─────────────────────────────────────────
+     8. COLOR — SEMANTIC: STATES & FEEDBACK
+  ───────────────────────────────────────── */
+  --color-hover-overlay:   rgba(118, 83, 51, 0.06);
+  --color-focus-ring:      var(--palette-coffee-brown);  /* #765333 */
+  --color-disabled-bg:     var(--palette-sand);          /* #D8C1A7 */
+  --color-disabled-text:   var(--palette-warm-gold);     /* #B99A79 */
+
+  --color-success:         #4A7C59;
+  --color-success-bg:      #EAF3EC;
+  --color-error:           #8B2E2E;
+  --color-error-bg:        #F5EAEA;
+  --color-warning:         #8B6914;
+  --color-warning-bg:      #F5F0E0;
+  --color-info:            #4A6480;
+  --color-info-bg:         #EAF0F5;
+
+  /* ─────────────────────────────────────────
+     9. TYPOGRAPHY — FONT FAMILIES
+  ───────────────────────────────────────── */
+  --font-arabic:    var(--font-ibm-arabic, 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Segoe UI', sans-serif);
+  --font-editorial: var(--font-cormorant, 'Cormorant Garamond', 'Georgia', 'Times New Roman', serif);
+  --font-system:    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* ─────────────────────────────────────────
+     10. TYPOGRAPHY — FONT SIZES (Desktop)
+  ───────────────────────────────────────── */
+  --text-hero-xl:  4rem;       /* 64px */
+  --text-hero:     3.25rem;    /* 52px */
+  --text-hero-sm:  3rem;       /* 48px */
+  --text-h1:       2.625rem;   /* 42px */
+  --text-h2:       2.25rem;    /* 36px */
+  --text-h3:       1.75rem;    /* 28px */
+  --text-h4:       1.5rem;     /* 24px */
+  --text-h5:       1.25rem;    /* 20px */
+  --text-body-lg:  1.125rem;   /* 18px */
+  --text-body:     1rem;       /* 16px */
+  --text-body-sm:  0.9375rem;  /* 15px */
+  --text-label:    0.875rem;   /* 14px */
+  --text-caption:  0.75rem;    /* 12px */
+
+  /* ─────────────────────────────────────────
+     11. TYPOGRAPHY — FONT WEIGHTS
+  ───────────────────────────────────────── */
+  --weight-light:    300;
+  --weight-regular:  400;
+  --weight-medium:   500;
+  --weight-semibold: 600;
+  --weight-bold:     700;
+
+  /* ─────────────────────────────────────────
+     12. TYPOGRAPHY — LINE HEIGHTS
+  ───────────────────────────────────────── */
+  --leading-tight:   1.1;
+  --leading-snug:    1.2;
+  --leading-heading: 1.3;
+  --leading-relaxed: 1.5;
+  --leading-body:    1.7;
+  --leading-loose:   1.85;
+
+  /* ─────────────────────────────────────────
+     13. TYPOGRAPHY — LETTER SPACING
+     Rule: Never apply tracking to Arabic text.
+  ───────────────────────────────────────── */
+  --tracking-tight:  -0.02em;
+  --tracking-snug:   -0.01em;
+  --tracking-normal: 0;
+  --tracking-nav:    0.02em;
+  --tracking-button: 0.03em;
+  --tracking-label:  0.08em;
+
+  /* ─────────────────────────────────────────
+     14. SPACING SCALE (Base-8 sub-grid)
+  ───────────────────────────────────────── */
+  --space-0:   0px;
+  --space-1:   0.25rem; /* 4px */
+  --space-2:   0.5rem;  /* 8px */
+  --space-3:   0.75rem; /* 12px */
+  --space-4:   1rem;    /* 16px */
+  --space-5:   1.25rem; /* 20px */
+  --space-6:   1.5rem;  /* 24px */
+  --space-8:   2rem;    /* 32px */
+  --space-10:  2.5rem;  /* 40px */
+  --space-12:  3rem;    /* 48px */
+  --space-16:  4rem;    /* 64px */
+  --space-20:  5rem;    /* 80px */
+  --space-24:  6rem;    /* 96px */
+  --space-32:  8rem;    /* 128px */
+
+  /* ─────────────────────────────────────────
+     15. BORDER RADIUS
+  ───────────────────────────────────────── */
+  --radius-none: 0px;
+  --radius-xs:   4px;
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --radius-lg:   14px;
+  --radius-xl:   20px;
+  --radius-full: 9999px;
+
+  /* ─────────────────────────────────────────
+     16. SHADOWS (Warm-toned, restrained)
+  ───────────────────────────────────────── */
+  --shadow-xs: 0 1px 3px rgba(45, 29, 19, 0.06);
+  --shadow-sm: 0 2px 8px rgba(45, 29, 19, 0.08);
+  --shadow-md: 0 4px 16px rgba(45, 29, 19, 0.10);
+  --shadow-lg: 0 8px 32px rgba(45, 29, 19, 0.12);
+  --shadow-xl: 0 16px 48px rgba(45, 29, 19, 0.14);
+
+  /* ─────────────────────────────────────────
+     17. CONTAINER WIDTHS
+  ───────────────────────────────────────── */
+  --container-sm:  768px;
+  --container-md:  1024px;
+  --container-lg:  1140px;
+  --container-xl:  1280px;
+  --container-2xl: 1440px;
+
+  /* ─────────────────────────────────────────
+     18. BREAKPOINTS (Reference)
+  ───────────────────────────────────────── */
+  --bp-sm: 640px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+  --bp-xl: 1280px;
+  --bp-2xl: 1440px;
+
+  /* ─────────────────────────────────────────
+     19. ANIMATION & TRANSITIONS
+  ───────────────────────────────────────── */
+  --duration-fast:   150ms;
+  --duration-normal: 200ms;
+  --duration-slow:   300ms;
+  --duration-slower: 500ms;
+  --duration-menu:   300ms;
+
+  --easing-default:  ease;
+  --easing-in-out:   cubic-bezier(0.4, 0, 0.2, 1);
+  --easing-out:      cubic-bezier(0, 0, 0.2, 1);
+
+  --transition-all:       all var(--duration-normal) var(--easing-in-out);
+  --transition-colors:    background-color var(--duration-fast) var(--easing-default),
+                          border-color var(--duration-fast) var(--easing-default),
+                          color var(--duration-fast) var(--easing-default);
+  --transition-transform: transform var(--duration-normal) var(--easing-out);
+  --transition-shadow:    box-shadow var(--duration-normal) var(--easing-default);
+
+  /* ─────────────────────────────────────────
+     20. Z-INDEX SCALE
+  ───────────────────────────────────────── */
+  --z-below:    -1;
+  --z-base:      0;
+  --z-raised:    10;
+  --z-dropdown:  100;
+  --z-sticky:    200;
+  --z-nav:       300;
+  --z-modal-bg:  400;
+  --z-modal:     500;
+  --z-toast:     600;
+  --z-tooltip:   700;
+
+  /* ─────────────────────────────────────────
+     21. LAYOUT DIMENSIONS
+  ───────────────────────────────────────── */
+  --navbar-height-desktop: 64px;
+  --navbar-height-mobile:  56px;
+  --page-margin-mobile:    16px;
+  --page-margin-tablet:    24px;
+  --page-margin-desktop:   32px;
+  --grid-gap-desktop:      24px;
+  --grid-gap-mobile:       16px;
+}
+
+/* ─────────────────────────────────────────
+   MOBILE TYPE SCALING (< 768px)
+───────────────────────────────────────── */
+@media (max-width: 767px) {
+  :root {
+    --text-hero-xl:  2.5rem;    /* 40px */
+    --text-hero:     2.25rem;   /* 36px */
+    --text-hero-sm:  2.125rem;  /* 34px */
+    --text-h1:       1.875rem;  /* 30px */
+    --text-h2:       1.625rem;  /* 26px */
+    --text-h3:       1.375rem;  /* 22px */
+    --text-h4:       1.25rem;   /* 20px */
+    --text-h5:       1.125rem;  /* 18px */
+    --text-body-lg:  1.0625rem; /* 17px */
+    --text-label:    0.8125rem; /* 13px */
+  }
+}
+
+/* ─────────────────────────────────────────
+   ACCESSIBILITY: REDUCED MOTION PREFERENCE
+───────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast:   0ms;
+    --duration-normal: 0ms;
+    --duration-slow:   0ms;
+    --duration-slower: 0ms;
+    --duration-menu:   0ms;
+    --transition-all:       none;
+    --transition-colors:    none;
+    --transition-transform: none;
+    --transition-shadow:    none;
+  }
+}
