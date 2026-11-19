@@ -186,7 +186,7 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
         </div>
 
         {/* Navigation Links with High Contrast #FAF6F0 & Active #D8C1A7 */}
-        <nav className="flex-1 py-5 overflow-y-auto" aria-label="تنقل القائمة المتنقلة">
+        <nav className="flex-1 py-5 overflow-y-auto overflow-x-hidden" aria-label="تنقل القائمة المتنقلة">
           <ul className="flex flex-col gap-2 p-0 m-0 list-none">
             {MAIN_NAV_ITEMS.map((item) => {
               const isActive =
@@ -202,7 +202,7 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
                     onClick={onClose}
                     className={`flex items-center justify-between px-4 py-3.5 rounded-xl text-base transition-all duration-200 border ${
                       isActive
-                        ? "bg-white/15 text-[#D8C1A7] border-[#D8C1A7]/40 -translate-x-1 font-bold shadow-xs"
+                        ? "bg-white/15 text-[#D8C1A7] border-[#D8C1A7]/40 font-bold shadow-xs"
                         : "text-[#FAF6F0] hover:bg-white/5 hover:text-[#D8C1A7] border-transparent font-medium"
                     } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B99A79]`}
                   >
