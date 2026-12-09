@@ -1,56 +1,79 @@
 // ==============================================================================
-// DR's Coffee — Dynamic XML Sitemap
+// DR's Coffee — Dynamic XML Sitemap (Live Published Supabase Products)
 // File: app/sitemap.ts
+// Includes ONLY public canonical pages and published products.
+// Excludes /cart, /checkout, /admin, /api, and /design-system.
 // ==============================================================================
 
-import { MetadataRoute } from 'next';
-import { PRODUCTS } from '@/lib/data/products';
+import type { MetadataRoute } from "next";
+import { getSiteUrl } from "@/lib/constants/seo";
+import { getPublicCatalog } from "@/lib/data/catalog.server";
+import { isDrinkProductType } from "@/types/commerce";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://drscoffee.com';
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const baseUrl = getSiteUrl();
   const lastModified = new Date();
 
-  // Core static routes
-  const staticRoutes: MetadataRoute.Sitemap = [
+  const staticPublicRoutes: MetadataRoute.Sitemap = [
     {
-      url: `${baseUrl}`,
+      url: `${baseUrl}/`,
       lastModified,
-      changeFrequency: 'daily',
+      changeFrequency: "daily",
       priority: 1.0,
     },
     {
       url: `${baseUrl}/shop`,
       lastModified,
-      changeFrequency: 'daily',
+      changeFrequency: "daily",
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/cart`,
+      url: `${baseUrl}/drinks`,
       lastModified,
-      changeFrequency: 'weekly',
-      priority: 0.5,
+      changeFrequency: "daily",
+      priority: 0.9,
     },
     {
-      url: `${baseUrl}/checkout`,
+      url: `${baseUrl}/about`,
       lastModified,
-      changeFrequency: 'weekly',
-      priority: 0.5,
+      changeFrequency: "monthly",
+      priority: 0.7,
     },
     {
-      url: `${baseUrl}/track`,
+      url: `${baseUrl}/wholesale`,
       lastModified,
-      changeFrequency: 'always',
-      priority: 0.6,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
+      url: `${baseUrl}/delivery`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
+      url: `${baseUrl}/contact`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.7,
     },
   ];
 
-  // 10 verified product routes
-  const productRoutes: MetadataRoute.Sitemap = PRODUCTS.map((product) => ({
-    url: `${baseUrl}/shop/${product.id}`,
-    lastModified,
-    changeFrequency: 'weekly',
-    priority: 0.8,
-  }));
+  let productRoutes: MetadataRoute.Sitemap = [];
+  try {
+    const catalog = await getPublicCatalog();
+    productRoutes = catalog.products
+      .filter((p) => !isDrinkProductType(p.product_type) && p.is_published && p.is_active)
+      .map((product) => ({
+        url: `${baseUrl}/shop/${encodeURIComponent(product.slug)}`,
+        lastModified,
+        changeFrequency: "weekly" as const,
+        priority: 0.8,
+      }));
+  } catch {
+    // Gracefully return static public routes if DB is temporarily unavailable
+    productRoutes = [];
+  }
 
-  return [...staticRoutes, ...productRoutes];
+  return [...staticPublicRoutes, ...productRoutes];
 }

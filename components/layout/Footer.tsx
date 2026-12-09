@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { MAIN_NAV_ITEMS, COFFEE_CATEGORIES, BRAND_INFO } from "@/lib/constants/navigation";
+import { DEVELOPER_CREDIT } from "@/lib/constants/support";
 
 export function Footer() {
   return (
@@ -225,13 +226,18 @@ export function Footer() {
 
         </div>
 
-        {/* Bottom Bar: Copyright & Version */}
-        <div className="border-t border-[#FAF6F0]/15 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#D8C1A7]">
+        {/* Bottom Bar: Copyright & Subtle Developer Credit */}
+        <div className="border-t border-[#FAF6F0]/15 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#D8C1A7]">
           <p className="text-center sm:text-right">
             &copy; {BRAND_INFO.copyrightYear} {BRAND_INFO.name}. جميع الحقوق محفوظة.
           </p>
-          <p className="font-editorial tracking-wider text-center sm:text-left text-[#FAF6F0]/70" dir="ltr">
-            {BRAND_INFO.brandSystemVersion}
+          <p
+            data-testid="site-developer-credit"
+            className="font-editorial tracking-wide text-center sm:text-left text-[#B99A79] flex items-center gap-2"
+            dir="ltr"
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-[#B99A79]/70" aria-hidden="true" />
+            <span>{DEVELOPER_CREDIT.fullCredit}</span>
           </p>
         </div>
       </div>

@@ -6,8 +6,8 @@ export interface NavItem {
 
 export const MAIN_NAV_ITEMS: NavItem[] = [
   { label: "الرئيسية", href: "/" },
-  { label: "المتجر", href: "/shop" },
-  { label: "تتبع طلبك", href: "/track" },
+  { label: "متجر البن", href: "/shop" },
+  { label: "المشروبات", href: "/drinks" },
   { label: "من نحن", href: "/about" },
   { label: "الجملة", href: "/wholesale" },
   { label: "التوصيل", href: "/delivery" },
@@ -31,7 +31,7 @@ export const BRAND_INFO = {
   phone: "01038314642",
   phoneFormatted: "01038314642",
   whatsappUrl: "https://wa.me/201038314642",
-  location: "ترافال مول، مدينة السادات (عرض الخريطة)",
+  location: "تروفال مول، مدينة السادات (عرض الخريطة)",
   mapsUrl: "https://maps.app.goo.gl/tNcJErwqYWqJ8wgA6",
   deliveryNote: "توصيل محلي سريع داخل مدينة السادات",
   operatingHours: "يومياً: استقبال الطلبات والتوصيل السريع",

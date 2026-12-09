@@ -62,11 +62,12 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
             <line x1="14" y1="1" x2="14" y2="4" />
           </svg>
         );
-      case "/track":
+      case "/drinks":
         return (
           <svg className="w-5 h-5 stroke-current" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z" />
+            <path d="M7 2l1 3M11 2l1 3" />
           </svg>
         );
       case "/about":
@@ -254,7 +255,7 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
           </a>
 
           <p className="text-center text-xs text-[#D8C1A7]/90 font-sans">
-            ترافال مول — مدينة السادات
+            تروفال مول — مدينة السادات
           </p>
         </div>
       </div>

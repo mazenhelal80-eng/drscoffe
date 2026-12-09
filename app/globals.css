@@ -151,10 +151,18 @@ html {
   font-family: var(--font-arabic);
   direction: rtl;
   scroll-behavior: smooth;
+  scroll-padding-top: 4.5rem;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background-color: var(--color-bg-primary);
   color: var(--color-text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
@@ -162,6 +170,7 @@ body {
   color: var(--color-text-primary);
   font-family: var(--font-arabic);
   min-height: 100vh;
+  overflow-x: clip;
   margin: 0;
   padding: 0;
   line-height: var(--leading-body);
@@ -209,27 +218,12 @@ body {
 }
 
 /* ─────────────────────────────────────────────────────────────
-   HERO VIDEO STAGE & LOGO ANIMATION STYLES
+   CINEMATIC HERO TYPOGRAPHY & LEGIBILITY HELPERS
    ───────────────────────────────────────────────────────────── */
-.hero-video-stage {
-  height: clamp(240px, 33vh, 310px);
-  width: auto;
-  aspect-ratio: 9 / 16;
+.hero-text-shadow {
+  text-shadow: 0 2px 20px rgba(15, 8, 4, 0.58), 0 1px 4px rgba(15, 8, 4, 0.45);
 }
 
-@media (max-width: 767px) {
-  .hero-video-stage {
-    height: auto;
-    width: clamp(210px, 62vw, 265px);
-    aspect-ratio: 9 / 16;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-video-element {
-    display: none !important;
-  }
-  .hero-fallback-element {
-    display: block !important;
-  }
+.hero-text-shadow-sm {
+  text-shadow: 0 1px 12px rgba(15, 8, 4, 0.55);
 }

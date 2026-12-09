@@ -7,14 +7,19 @@
 // ==============================================================================
 
 import React, { useState, useEffect, useCallback } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import AdminShell from "@/components/admin/AdminShell";
+import { getGrindOption } from "@/lib/data/products";
 
 interface OrderItem {
   id: string;
   product_name_ar_snapshot: string;
   variant_label_ar_snapshot: string;
+  grind_preference?: string | null;
+  temperature_snapshot?: string | null;
+  addons_snapshot?: Array<{ name_ar: string; price: number }>;
+  original_unit_price_snapshot?: number | null;
+  discount_amount_snapshot?: number;
+  discount_label_snapshot?: string | null;
   unit_price_snapshot: number;
   quantity: number;
   line_total: number;
@@ -31,6 +36,7 @@ interface Order {
   payment_method: string;
   payment_status: string;
   subtotal: number;
+  discount_total?: number;
   delivery_fee: number | null;
   delivery_fee_confirmed: boolean;
   total: number | null;
@@ -41,16 +47,18 @@ interface Order {
 
 const STATUS_FILTERS = [
   { key: "all", label: "كل الطلبات" },
+  { key: "awaiting_whatsapp_confirmation", label: "بانتظار تأكيد واتساب" },
   { key: "pending_review", label: "قيد المراجعة" },
   { key: "confirmed", label: "تم التأكيد" },
   { key: "preparing", label: "جاري التحضير" },
+  { key: "ready", label: "جاهز" },
   { key: "out_for_delivery", label: "مع المندوب" },
   { key: "delivered", label: "تم التسليم" },
+  { key: "completed", label: "مكتمل" },
   { key: "cancelled", label: "ملغاة" },
 ];
 
 export default function AdminOrdersPage() {
-  const router = useRouter();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -64,16 +72,20 @@ export default function AdminOrdersPage() {
   const [cancelReasonInput, setCancelReasonInput] = useState("");
   const [actionLoading, setActionLoading] = useState(false);
 
-  const handleSignOut = async () => {
-    try {
-      const supabase = createClient();
-      await supabase.auth.signOut();
-      router.push("/admin/login");
-      router.refresh();
-    } catch {
-      router.push("/admin/login");
-    }
-  };
+  const closeActionModal = useCallback(() => {
+    setActiveModalOrder(null);
+    setModalType(null);
+    setCancelReasonInput("");
+  }, []);
+
+  useEffect(() => {
+    if (!activeModalOrder) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeActionModal();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeModalOrder, closeActionModal]);
 
   const fetchOrders = useCallback(async () => {
     setLoading(true);
@@ -201,16 +213,21 @@ export default function AdminOrdersPage() {
 
   const getStatusBadge = (status: string) => {
     switch (status) {
+      case "awaiting_whatsapp_confirmation":
+        return <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">بانتظار تأكيد واتساب</span>;
       case "pending_review":
         return <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">قيد المراجعة</span>;
       case "confirmed":
         return <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-900 border border-blue-300">تم التأكيد</span>;
       case "preparing":
         return <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-900 border border-purple-300">جاري التحضير</span>;
+      case "ready":
+        return <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-teal-100 text-teal-900 border border-teal-300">جاهز للتسليم</span>;
       case "out_for_delivery":
         return <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-900 border border-indigo-300">مع المندوب</span>;
       case "delivered":
-        return <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">تم التسليم ✓</span>;
+      case "completed":
+        return <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">مكتمل ✓</span>;
       case "cancelled":
         return <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-900 border border-red-300">ملغي ✗</span>;
       default:
@@ -219,42 +236,20 @@ export default function AdminOrdersPage() {
   };
 
   return (
-    <div className="min-h-screen bg-bg-primary pb-20">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-30 bg-surface-raised border-b border-border-default px-4 sm:px-8 py-3.5 shadow-warm-xs flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Link href="/" className="text-sm font-black text-palette-dark-espresso hover:text-palette-coffee-brown">
-            DR&apos;s Coffee
-          </Link>
-          <span className="text-border-default">|</span>
-          <h1 className="text-sm sm:text-base font-bold text-palette-dark-espresso">
-            لوحة إدارة الطلبات (الفرع)
-          </h1>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link
-            href="/admin/products"
-            className="px-3 py-1.5 rounded-lg border border-border-default bg-surface-base text-xs font-semibold text-palette-roasted-brown hover:bg-surface-raised transition-colors"
-          >
-            ☕ قائمة الأصناف
-          </Link>
-          <button
-            onClick={() => fetchOrders()}
-            className="px-3 py-1.5 rounded-lg border border-border-default bg-surface-base text-xs font-semibold text-palette-roasted-brown hover:bg-surface-raised transition-colors flex items-center gap-1.5 cursor-pointer"
-          >
-            <span>🔄</span>
-            <span>تحديث</span>
-          </button>
-          <button
-            onClick={handleSignOut}
-            className="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 text-xs font-bold hover:bg-red-100 transition-colors cursor-pointer"
-          >
-            تسجيل خروج
-          </button>
-        </div>
-      </header>
-
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+    <AdminShell
+      title="إدارة الطلبات الحية"
+      subtitle="متابعة طلبات العملاء المسجلة، وتفاصيل الأوزان ودرجات الطحن، وتأكيد التوصيل وتحديث حالات التحضير والتسليم."
+      actions={
+        <button
+          type="button"
+          onClick={() => fetchOrders()}
+          className="px-4 py-2.5 rounded-xl border border-[#D8C1A7] bg-white hover:bg-[#F5E8DA] text-sm font-bold text-[#2D1D13] transition-colors cursor-pointer"
+        >
+          تحديث القائمة
+        </button>
+      }
+    >
+      <div>
         {/* Filters and Search Bar */}
         <div className="bg-surface-raised rounded-2xl border border-border-default p-4 sm:p-5 shadow-warm-xs mb-6 space-y-4">
           <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
@@ -364,29 +359,68 @@ export default function AdminOrdersPage() {
                   <div className="font-bold text-palette-dark-espresso">المنتجات المطلوبة:</div>
                   <div className="divide-y divide-border-subtle/60">
                     {order.order_items?.map((item) => (
-                      <div key={item.id} className="py-1.5 flex justify-between items-center">
-                        <div>
-                          <span className="font-semibold text-palette-dark-espresso">
-                            {item.product_name_ar_snapshot}
-                          </span>{" "}
-                          <span className="text-palette-latte">({item.variant_label_ar_snapshot} × {item.quantity})</span>
+                      <div key={item.id} className="py-2 flex justify-between items-start gap-2">
+                        <div className="space-y-0.5">
+                          <div>
+                            <span className="font-semibold text-palette-dark-espresso">
+                              {item.product_name_ar_snapshot}
+                            </span>{" "}
+                            <span className="text-palette-roasted-brown">
+                              ({item.variant_label_ar_snapshot} × {item.quantity})
+                            </span>
+                          </div>
+                          {item.grind_preference && (
+                            <p className="text-[11px] text-palette-coffee-brown">
+                              الطحن: {getGrindOption(item.grind_preference).labelAr}
+                            </p>
+                          )}
+                          {item.temperature_snapshot && (
+                            <p className="text-[11px] text-palette-coffee-brown">
+                              التقديم: {item.temperature_snapshot === "hot" ? "ساخن (Hot)" : "مثلج (Iced)"}
+                            </p>
+                          )}
+                          {Array.isArray(item.addons_snapshot) && item.addons_snapshot.length > 0 && (
+                            <p className="text-[11px] text-palette-roasted-brown">
+                              إضافات: {item.addons_snapshot.map((a) => `${a.name_ar} (+${a.price} ج.م)`).join("، ")}
+                            </p>
+                          )}
+                          {(item.discount_amount_snapshot ?? 0) > 0 && (
+                            <p className="text-[11px] text-emerald-700 font-semibold">
+                              خصم مطبّق: -{item.discount_amount_snapshot} ج.م/وحدة
+                              {item.discount_label_snapshot ? ` (${item.discount_label_snapshot})` : ""}
+                            </p>
+                          )}
                         </div>
-                        <span className="font-bold text-palette-dark-espresso">{item.line_total} ج.م</span>
+                        <span className="font-bold text-palette-dark-espresso shrink-0">{item.line_total} ج.م</span>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                {/* Financial Summary */}
-                <div className="flex flex-wrap items-center justify-between text-xs pt-2 border-t border-border-subtle text-palette-roasted-brown">
+                {/* Financial & Payment Summary */}
+                <div className="flex flex-wrap items-center justify-between text-xs pt-2 border-t border-border-subtle text-palette-roasted-brown gap-2">
                   <div>
-                    <span>مجموع البن: </span>
+                    <span>إجمالي المنتجات: </span>
                     <strong className="text-palette-dark-espresso">{order.subtotal} ج.م</strong>
                   </div>
+                  {(order.discount_total ?? 0) > 0 && (
+                    <div className="text-emerald-700">
+                      <span>إجمالي الخصم: </span>
+                      <strong>-{order.discount_total} ج.م</strong>
+                    </div>
+                  )}
                   <div>
                     <span>التوصيل: </span>
                     <strong className={order.delivery_fee_confirmed ? "text-emerald-700" : "text-amber-700"}>
                       {order.delivery_fee_confirmed ? `${order.delivery_fee} ج.م` : "غير مؤكد"}
+                    </strong>
+                  </div>
+                  <div>
+                    <span>الدفع: </span>
+                    <strong className={order.payment_status === "paid" || order.payment_status === "collected" ? "text-emerald-700" : "text-palette-dark-espresso"}>
+                      {order.payment_method === "cod" ? "عند الاستلام" : order.payment_method} (
+                      {order.payment_status === "paid" || order.payment_status === "collected" ? "تم التحصيل" : "غير مدفوع"}
+                      )
                     </strong>
                   </div>
                   <div>
@@ -399,7 +433,7 @@ export default function AdminOrdersPage() {
 
                 {/* Operational Action Buttons */}
                 <div className="pt-2 flex flex-wrap items-center gap-2">
-                  {order.status === "pending_review" && (
+                  {(order.status === "pending_review" || order.status === "awaiting_whatsapp_confirmation") && (
                     <button
                       onClick={() => {
                         setActiveModalOrder(order);
@@ -407,7 +441,7 @@ export default function AdminOrdersPage() {
                       }}
                       className="flex-1 py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition-colors cursor-pointer text-center"
                     >
-                      تأكيد هاتفياً وتحديد التوصيل 📞
+                      تأكيد الطلب وتحديد التوصيل
                     </button>
                   )}
 
@@ -460,15 +494,31 @@ export default function AdminOrdersPage() {
             ))}
           </div>
         )}
-      </main>
+      </div>
 
       {/* Confirmation & Delivery Fee Modal */}
       {activeModalOrder && modalType === "confirm" && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-surface-raised rounded-2xl border border-border-default max-w-md w-full p-6 shadow-2xl space-y-4 text-right">
-            <h3 className="text-base font-bold text-palette-dark-espresso">
-              تأكيد الطلب هاتفياً ومصاريف التوصيل
-            </h3>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          onClick={closeActionModal}
+        >
+          <div
+            className="bg-surface-raised rounded-2xl border border-border-default max-w-md w-full p-6 shadow-2xl space-y-4 text-right"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-palette-dark-espresso">
+                تأكيد الطلب هاتفياً ومصاريف التوصيل
+              </h3>
+              <button
+                type="button"
+                onClick={closeActionModal}
+                aria-label="إغلاق"
+                className="w-8 h-8 rounded-lg hover:bg-surface-base text-lg font-bold cursor-pointer"
+              >
+                ×
+              </button>
+            </div>
             <p className="text-xs text-palette-roasted-brown">
               العميل: <strong>{activeModalOrder.customer_name_snapshot}</strong> ({activeModalOrder.customer_phone_snapshot})
             </p>
@@ -490,6 +540,7 @@ export default function AdminOrdersPage() {
             </div>
             <div className="flex gap-2 pt-2">
               <button
+                type="button"
                 onClick={handleConfirmOrder}
                 disabled={actionLoading}
                 className="flex-1 py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition-colors cursor-pointer"
@@ -497,7 +548,8 @@ export default function AdminOrdersPage() {
                 {actionLoading ? "جاري التأكيد..." : "تأكيد الطلب الآن"}
               </button>
               <button
-                onClick={() => setActiveModalOrder(null)}
+                type="button"
+                onClick={closeActionModal}
                 className="py-2.5 px-4 rounded-xl border border-border-default hover:bg-surface-base text-xs font-semibold cursor-pointer"
               >
                 إلغاء
@@ -509,11 +561,27 @@ export default function AdminOrdersPage() {
 
       {/* Cancel Reason Modal */}
       {activeModalOrder && modalType === "cancel" && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-surface-raised rounded-2xl border border-border-default max-w-md w-full p-6 shadow-2xl space-y-4 text-right">
-            <h3 className="text-base font-bold text-palette-dark-espresso">
-              إلغاء الطلب ({activeModalOrder.order_number})
-            </h3>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          onClick={closeActionModal}
+        >
+          <div
+            className="bg-surface-raised rounded-2xl border border-border-default max-w-md w-full p-6 shadow-2xl space-y-4 text-right"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-palette-dark-espresso">
+                إلغاء الطلب ({activeModalOrder.order_number})
+              </h3>
+              <button
+                type="button"
+                onClick={closeActionModal}
+                aria-label="إغلاق"
+                className="w-8 h-8 rounded-lg hover:bg-surface-base text-lg font-bold cursor-pointer"
+              >
+                ×
+              </button>
+            </div>
             <div>
               <label className="block text-xs font-bold text-palette-dark-espresso mb-1">
                 سبب الإلغاء (مطلوب لأغراض المراجعة):
@@ -528,6 +596,7 @@ export default function AdminOrdersPage() {
             </div>
             <div className="flex gap-2 pt-2">
               <button
+                type="button"
                 onClick={handleCancelOrder}
                 disabled={actionLoading || !cancelReasonInput.trim()}
                 className="flex-1 py-2.5 px-4 rounded-xl bg-red-700 hover:bg-red-800 text-white font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
@@ -535,7 +604,8 @@ export default function AdminOrdersPage() {
                 {actionLoading ? "جاري الإلغاء..." : "تأكيد الإلغاء"}
               </button>
               <button
-                onClick={() => setActiveModalOrder(null)}
+                type="button"
+                onClick={closeActionModal}
                 className="py-2.5 px-4 rounded-xl border border-border-default hover:bg-surface-base text-xs font-semibold cursor-pointer"
               >
                 تراجع
@@ -544,6 +614,6 @@ export default function AdminOrdersPage() {
           </div>
         </div>
       )}
-    </div>
+    </AdminShell>
   );
 }

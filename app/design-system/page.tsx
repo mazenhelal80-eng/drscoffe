@@ -1,3 +1,11 @@
+import type { Metadata } from "next";
+import { NOINDEX_ROBOTS } from "@/lib/constants/seo";
+
+export const metadata: Metadata = {
+  title: "Design System",
+  robots: NOINDEX_ROBOTS,
+};
+
 export default function DesignSystemPage() {
   const primaryPaletteList = [
     { name: "Warm Beige", arName: "بيج دافئ", hex: "#F5E8DA", role: "خلفيات الأقسام والأسطح المتبادلة" },

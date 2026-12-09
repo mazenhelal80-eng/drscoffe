@@ -3,203 +3,320 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Product, ProductWeightKey, WEIGHT_OPTIONS, formatPrice } from "@/lib/data/products";
+import {
+  GrindKey,
+  DEFAULT_GRIND,
+  GRIND_OPTIONS,
+  formatPrice,
+} from "@/lib/data/products";
 import { useCart } from "@/lib/context/CartContext";
+import QuickViewModal from "@/components/product/QuickViewModal";
+import {
+  type CatalogProduct,
+  isCoffeeProductType,
+} from "@/types/commerce";
 
 interface ProductCardProps {
-  product: Product;
+  product: CatalogProduct;
 }
 
 export default function ProductCard({ product }: ProductCardProps) {
-  const [selectedWeight, setSelectedWeight] = useState<ProductWeightKey>("250g");
+  const [selectedVariantId, setSelectedVariantId] = useState<string>(
+    product.variants[0]?.id ?? ""
+  );
+  const [selectedGrind, setSelectedGrind] = useState<GrindKey>(DEFAULT_GRIND);
   const [addedFeedback, setAddedFeedback] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const { addItem, openDrawer } = useCart();
+  const [isQuickViewOpen, setIsQuickViewOpen] = useState<boolean>(false);
+  const { addCatalogItem } = useCart();
 
-  const currentPrice = product.prices[selectedWeight];
-  const productDetailUrl = `/shop/${product.id}`;
+  const activeVariant =
+    product.variants.find((v) => v.id === selectedVariantId) ?? product.variants[0];
 
-  const handleOrderNow = (e?: React.MouseEvent) => {
+  if (!activeVariant) return null;
+
+  const isCoffee = isCoffeeProductType(product.product_type);
+  const productDetailUrl = `/shop/${product.slug}`;
+
+  const handleAddToCart = (e?: React.MouseEvent) => {
     if (e) e.preventDefault();
     if (isSubmitting) return;
 
     setIsSubmitting(true);
-    addItem(product.id, selectedWeight, 1);
+    addCatalogItem({
+      product,
+      variant: activeVariant,
+      quantity: 1,
+      grind: isCoffee ? selectedGrind : undefined,
+      temperature: product.temperature_options[0],
+    });
     setAddedFeedback(true);
-
-    // Provide immediate cart feedback & open drawer
-    openDrawer();
 
     setTimeout(() => {
       setAddedFeedback(false);
       setIsSubmitting(false);
-    }, 1200);
+    }, 950);
   };
 
   return (
-    <article
-      id={`card-${product.id}`}
-      className="group flex flex-col justify-between h-full bg-surface-raised rounded-2xl sm:rounded-3xl border border-border-default hover:border-palette-warm-caramel/70 shadow-warm-xs hover:shadow-warm-md transition-all duration-300 overflow-hidden"
-    >
-      <div className="flex-1 flex flex-col">
-        {/* 1. Image Container with Badges */}
-        <Link
-          href={productDetailUrl}
-          className="block relative aspect-[16/11] sm:aspect-[4/3] bg-palette-warm-cream/40 overflow-hidden cursor-pointer shrink-0"
-          title={`عرض تفاصيل ${product.name_ar}`}
-        >
-          <Image
-            src={product.image}
-            alt={product.name_ar}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover group-hover:scale-105 transition-transform duration-500"
-          />
+    <>
+      <article
+        id={`card-${product.slug}`}
+        className="group flex flex-col justify-between h-full bg-surface-raised rounded-2xl border border-border-default hover:border-palette-warm-caramel/75 shadow-warm-xs hover:shadow-warm-md transition-all duration-300 overflow-hidden"
+      >
+        <div>
+          {/* Primary Visual: Image + Badges + Quick View */}
+          <div className="relative aspect-[4/3] bg-palette-warm-cream/40 overflow-hidden">
+            <Link
+              href={productDetailUrl}
+              className="block w-full h-full cursor-pointer"
+              title={`عرض تفاصيل ${product.name_ar}`}
+            >
+              <Image
+                src={product.image_url}
+                alt={product.name_ar}
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                className="object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+            </Link>
 
-          {/* Badge Overlay */}
-          {product.badgeLabel ? (
-            <span className="absolute top-3.5 right-3.5 px-3 py-1 rounded-full text-xs font-bold bg-palette-coffee-brown text-palette-soft-cream shadow-xs border border-palette-warm-caramel/40">
-              {product.badgeLabel}
-            </span>
-          ) : product.featured ? (
-            <span className="absolute top-3.5 right-3.5 px-3 py-1 rounded-full text-xs font-semibold bg-palette-warm-caramel text-palette-soft-cream shadow-xs">
-              مختار بعناية ★
-            </span>
-          ) : null}
+            {/* Discount Badge (priority) or Product Badge */}
+            {activeVariant.pricing.hasDiscount && activeVariant.pricing.discountLabel ? (
+              <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-600 text-white shadow-xs pointer-events-none">
+                {activeVariant.pricing.discountLabel}
+              </span>
+            ) : product.badge_label ? (
+              <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-bold bg-palette-coffee-brown text-palette-soft-cream shadow-xs border border-palette-warm-caramel/40 pointer-events-none">
+                {product.badge_label}
+              </span>
+            ) : product.is_best_seller ? (
+              <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-bold bg-palette-warm-caramel text-white shadow-xs pointer-events-none">
+                الأكثر مبيعاً
+              </span>
+            ) : product.is_featured ? (
+              <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-palette-warm-caramel text-palette-soft-cream shadow-xs pointer-events-none">
+                مختار بعناية
+              </span>
+            ) : null}
 
-          {/* Category Pill */}
-          <span className="absolute bottom-3.5 right-3.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-black/75 backdrop-blur-xs text-white">
-            {product.categoryLabel}
-          </span>
-        </Link>
+            {/* Quick View Trigger */}
+            <button
+              type="button"
+              onClick={() => setIsQuickViewOpen(true)}
+              data-testid={`card-quickview-btn-${product.slug}`}
+              className="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#FAF6F0]/95 text-[#2D1D13] border border-[#D8C1A7] hover:bg-[#2D1D13] hover:text-[#FAF6F0] hover:border-[#2D1D13] shadow-xs transition-all duration-200 cursor-pointer"
+              aria-label={`معاينة سريعة لـ ${product.name_ar}`}
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <span>معاينة</span>
+            </button>
 
-        {/* 2. Middle Body Content */}
-        <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
-          <div className="space-y-2">
-            {/* Roast Level Tag */}
-            <span className="text-[11px] font-bold text-palette-warm-caramel block uppercase tracking-wider">
-              {product.roastLevel}
-            </span>
+            {/* Category & Origin */}
+            <div className="absolute bottom-3 right-3 left-3 flex items-center justify-between gap-2 pointer-events-none">
+              <span className="px-2.5 py-0.5 rounded-md text-[10px] font-medium bg-[#2D1D13]/80 backdrop-blur-xs text-[#FAF6F0]">
+                {product.category_name_ar}
+              </span>
+              {product.origin && (
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#FAF6F0]/90 text-[#2D1D13]">
+                  {product.origin}
+                </span>
+              )}
+            </div>
+          </div>
 
-            {/* Titles */}
+          {/* Card Body */}
+          <div className="p-4 sm:p-5 space-y-3">
+            {product.roast_level && (
+              <span className="text-[11px] font-bold text-palette-warm-caramel block">
+                {product.roast_level}
+              </span>
+            )}
+
             <div>
               <Link href={productDetailUrl} className="block group/title">
-                <h3 className="text-lg sm:text-xl font-bold text-palette-dark-espresso leading-snug group-hover/title:text-palette-coffee-brown transition-colors">
+                <h3 className="text-base sm:text-lg font-bold text-palette-dark-espresso group-hover/title:text-palette-coffee-brown transition-colors leading-snug">
                   {product.name_ar}
                 </h3>
               </Link>
-              <p className="font-editorial text-xs sm:text-sm text-palette-roasted-brown/75 tracking-wide mt-0.5" dir="ltr">
+              <p className="font-editorial text-xs text-palette-roasted-brown/80 tracking-wide" dir="ltr">
                 {product.name_en}
               </p>
             </div>
 
-            {/* Description */}
-            <p className="text-xs sm:text-sm text-palette-roasted-brown leading-relaxed line-clamp-2">
+            <p className="text-xs text-palette-roasted-brown leading-relaxed line-clamp-2 min-h-[2.4rem]">
               {product.description_ar}
             </p>
-          </div>
 
-          {/* 3. Interactive Weight Selector (Visual Separation) */}
-          <div className="pt-3 border-t border-border-subtle/80">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-bold text-palette-dark-espresso">
-                الوزن المختار:
-              </span>
-              <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-palette-warm-cream/60 text-palette-coffee-brown">
-                {selectedWeight}
-              </span>
-            </div>
-            <div
-              role="group"
-              aria-label={`خيارات وزن ${product.name_ar}`}
-              className="grid grid-cols-3 gap-1.5 p-1 bg-bg-secondary/70 rounded-xl border border-border-default"
-            >
-              {WEIGHT_OPTIONS.map((opt) => {
-                const isSelected = selectedWeight === opt.key;
-                return (
-                  <button
-                    key={opt.key}
-                    type="button"
-                    onClick={() => setSelectedWeight(opt.key)}
-                    aria-label={opt.weightAr}
-                    aria-pressed={isSelected}
-                    className={`h-9 sm:h-9 px-2 rounded-lg text-xs font-bold transition-all duration-150 cursor-pointer flex items-center justify-center text-center ${
-                      isSelected
-                        ? "bg-palette-coffee-brown text-palette-soft-cream shadow-xs border border-palette-warm-caramel/50"
-                        : "text-palette-roasted-brown hover:text-palette-dark-espresso hover:bg-white/80"
-                    }`}
+            {/* Flavor Notes */}
+            {product.flavor_notes.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {product.flavor_notes.slice(0, 3).map((note) => (
+                  <span
+                    key={note}
+                    className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-bg-secondary/90 text-palette-roasted-brown border border-border-subtle"
                   >
-                    {opt.label}
-                  </button>
-                );
-              })}
+                    {note}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {/* Dynamic Variant Selector (only available variants from DB) */}
+            <div className="pt-1.5 space-y-1.5">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="font-bold text-palette-dark-espresso">
+                  {isCoffee ? "الوزن:" : "الحجم / الخيار:"}
+                </span>
+                <span className="font-semibold text-palette-warm-caramel" dir="ltr">
+                  {activeVariant.label_en || activeVariant.variant_key}
+                </span>
+              </div>
+              <div
+                role="group"
+                aria-label={`خيارات ${product.name_ar}`}
+                className="grid gap-1 p-1 bg-bg-secondary/75 rounded-xl border border-border-default"
+                style={{
+                  gridTemplateColumns: `repeat(${Math.min(product.variants.length, 4)}, minmax(0, 1fr))`,
+                }}
+              >
+                {product.variants.map((v) => {
+                  const isSelected = v.id === activeVariant.id;
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      onClick={() => setSelectedVariantId(v.id)}
+                      aria-label={v.label_ar}
+                      aria-pressed={isSelected}
+                      dir="ltr"
+                      className={`py-1.5 px-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all duration-150 cursor-pointer text-center ${
+                        isSelected
+                          ? "bg-palette-coffee-brown text-palette-soft-cream shadow-xs"
+                          : "text-palette-roasted-brown hover:text-palette-dark-espresso hover:bg-white/80"
+                      }`}
+                    >
+                      {v.label_en || v.variant_key}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Grind Selector (Coffee products only) */}
+            {isCoffee && (
+              <div className="space-y-1">
+                <label
+                  htmlFor={`grind-${product.slug}`}
+                  className="text-[11px] font-bold text-palette-dark-espresso block"
+                >
+                  درجة الطحن:
+                </label>
+                <div className="relative">
+                  <select
+                    id={`grind-${product.slug}`}
+                    value={selectedGrind}
+                    onChange={(e) => setSelectedGrind(e.target.value as GrindKey)}
+                    data-testid={`card-grind-select-${product.slug}`}
+                    className="w-full appearance-none pl-7 pr-3 py-1.5 rounded-xl bg-surface-base border border-border-default text-palette-dark-espresso text-xs font-medium focus:outline-none focus:border-palette-coffee-brown transition-colors cursor-pointer"
+                  >
+                    {GRIND_OPTIONS.map((opt) => (
+                      <option key={opt.key} value={opt.key}>
+                        {opt.labelAr}
+                      </option>
+                    ))}
+                  </select>
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-1/2 left-2.5 -translate-y-1/2 text-palette-roasted-brown pointer-events-none"
+                  >
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                      <polyline points="6 9 12 15 18 9" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Footer: Dynamic Price (with Original + Discount) & Prominent "أضف للعربة" */}
+        <div className="p-4 sm:p-5 pt-3 border-t border-border-subtle bg-bg-primary/50 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="shrink-0">
+            <span className="text-[10px] sm:text-[11px] text-palette-roasted-brown block font-medium">
+              السعر ({activeVariant.label_en || activeVariant.variant_key}):
+            </span>
+            <div className="flex items-baseline gap-1.5">
+              <span
+                data-price-display
+                className="text-base sm:text-lg font-black text-palette-coffee-brown"
+              >
+                {formatPrice(activeVariant.pricing.finalPrice)}
+              </span>
+              {activeVariant.pricing.hasDiscount && (
+                <span className="text-[11px] text-palette-roasted-brown/70 line-through font-semibold">
+                  {formatPrice(activeVariant.pricing.originalPrice)}
+                </span>
+              )}
             </div>
           </div>
-        </div>
-      </div>
 
-      {/* 4. Bottom Area: Visually Separated Price Display & Action Buttons */}
-      <div className="p-4 sm:p-5 border-t border-border-subtle bg-bg-primary/60 space-y-3">
-        {/* Row 1: Price and Weight Display */}
-        <div className="flex items-baseline justify-between">
-          <div className="flex items-baseline gap-1.5">
-            <span data-price-display className="text-xl sm:text-2xl font-black text-palette-coffee-brown font-mono">
-              {formatPrice(currentPrice)}
-            </span>
-            <span className="text-xs text-palette-roasted-brown font-medium">
-              / {selectedWeight}
-            </span>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              disabled={isSubmitting}
+              data-testid={`card-add-btn-${product.slug}`}
+              className={`inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-warm-xs transition-all duration-200 cursor-pointer active:scale-95 disabled:opacity-75 disabled:cursor-not-allowed ${
+                addedFeedback
+                  ? "bg-palette-warm-caramel text-white"
+                  : "bg-palette-coffee-brown hover:bg-palette-warm-caramel text-palette-soft-cream"
+              }`}
+              aria-label={`أضف ${product.name_ar} للعربة`}
+            >
+              {addedFeedback ? (
+                <span className="flex items-center gap-1 text-white font-bold">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span>تمت الإضافة</span>
+                </span>
+              ) : (
+                <>
+                  <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                    <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
+                    <line x1="3" y1="6" x2="21" y2="6" />
+                    <path d="M16 10a4 4 0 01-8 0" />
+                  </svg>
+                  <span>أضف للعربة</span>
+                </>
+              )}
+            </button>
+
+            <Link
+              href={productDetailUrl}
+              className="inline-flex items-center justify-center p-2.5 rounded-xl text-xs font-semibold bg-palette-warm-cream hover:bg-palette-dark-espresso text-palette-dark-espresso hover:text-palette-soft-cream border border-border-default transition-all duration-200"
+              title={`عرض تفاصيل ${product.name_ar}`}
+              aria-label={`عرض تفاصيل ${product.name_ar}`}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                <path d="M19 12H5M12 19l-7-7 7-7" />
+              </svg>
+            </Link>
           </div>
-          <span className="text-[11px] text-palette-latte font-medium">
-            طحن طازج عند الطلب
-          </span>
         </div>
+      </article>
 
-        {/* Row 2: Action Buttons - Order Now + Details */}
-        <div className="grid grid-cols-[1fr_auto] gap-2.5 items-center">
-          <button
-            type="button"
-            onClick={handleOrderNow}
-            disabled={isSubmitting}
-            data-testid={`card-order-btn-${product.id}`}
-            data-card-add-btn={`card-add-btn-${product.id}`}
-            className={`h-11 px-4 rounded-xl text-xs sm:text-sm font-bold shadow-warm-xs transition-all duration-200 cursor-pointer active:scale-95 disabled:opacity-75 disabled:cursor-not-allowed flex items-center justify-center gap-2 ${
-              addedFeedback
-                ? "bg-emerald-700 text-white"
-                : "bg-palette-coffee-brown hover:bg-palette-dark-espresso text-palette-soft-cream"
-            }`}
-            aria-label={`اطلب ${product.name_ar} الآن`}
-          >
-            {addedFeedback ? (
-              <span className="flex items-center gap-1.5 text-white font-bold animate-pulse">
-                <span>تمت الإضافة للسلة</span>
-                <span>✓</span>
-              </span>
-            ) : (
-              <>
-                <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
-                  <line x1="3" y1="6" x2="21" y2="6" />
-                  <path d="M16 10a4 4 0 01-8 0" />
-                </svg>
-                <span>اطلب الآن</span>
-              </>
-            )}
-          </button>
-
-          <Link
-            href={productDetailUrl}
-            className="h-11 px-3.5 sm:px-4 rounded-xl text-xs font-bold bg-surface-base hover:bg-white text-palette-dark-espresso hover:text-palette-coffee-brown border border-border-default hover:border-palette-coffee-brown/50 transition-all duration-200 flex items-center justify-center gap-1.5 shadow-warm-xs shrink-0"
-            title={`عرض تفاصيل ${product.name_ar}`}
-            aria-label={`عرض تفاصيل ${product.name_ar}`}
-          >
-            <span>التفاصيل</span>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-              <path d="M19 12H5M12 19l-7-7 7-7" />
-            </svg>
-          </Link>
-        </div>
-      </div>
-    </article>
+      <QuickViewModal
+        product={product}
+        initialVariantId={activeVariant.id}
+        initialGrind={selectedGrind}
+        isOpen={isQuickViewOpen}
+        onClose={() => setIsQuickViewOpen(false)}
+      />
+    </>
   );
 }

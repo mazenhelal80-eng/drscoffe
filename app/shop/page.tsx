@@ -1,19 +1,43 @@
 import type { Metadata } from "next";
+import { getPublicCatalog } from "@/lib/data/catalog.server";
+import { isDrinkProductType } from "@/types/commerce";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildBreadcrumbJsonLd } from "@/lib/constants/seo";
 import ShopCatalog from "@/components/shop/ShopCatalog";
 
+export const instant = false;
+
 export const metadata: Metadata = {
-  title: "قائمة القهوة — متجر DR's Coffee | تشكيلة حبوب وخلطات القهوة الفاخرة",
+  title: "متجر البن — حبوب وتوليفات قهوة طازجة في مدينة السادات",
   description:
-    "تصفح قائمة قهوة DR's Coffee في مدينة السادات. حبوب أرابيكا نقية، خلطات إسبريسو حصرية، وقهوة تركي فاخرة مع أوزان متعددة (250g، 500g، 1kg) وطحن مخصص عند الطلب.",
+    "تصفح متجر بن Doctor's Coffee (دكتورز كوفي) في تروفال مول، مدينة السادات. حبوب أرابيكا نقية وتوليفات إسبريسو وتركي بأوزان من 150g حتى 1kg وطحن مخصص عند الطلب.",
+  alternates: {
+    canonical: "/shop",
+  },
   openGraph: {
-    title: "متجر DR's Coffee — حبوب وخلطات القهوة المختصة",
+    title: "متجر البن — حبوب وتوليفات قهوة طازجة | Doctor's Coffee",
     description:
-      "حبوب بن فاخرة، توليفات كافيين ومحاصيل أحادية المصدر في مدينة السادات.",
+      "حبوب أرابيكا وتوليفات قهوة محمّصة طازجة بأوزان تبدأ من 150g من Doctor's Coffee في مدينة السادات.",
+    url: "/shop",
     locale: "ar_EG",
     type: "website",
   },
 };
 
-export default function ShopPage() {
-  return <ShopCatalog />;
+export default async function ShopPage() {
+  const catalog = await getPublicCatalog();
+  const coffeeCategories = catalog.categories.filter((c) => !isDrinkProductType(c.type));
+  const coffeeProducts = catalog.products.filter((p) => !isDrinkProductType(p.product_type));
+
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "الرئيسية", path: "/" },
+    { name: "متجر البن", path: "/shop" },
+  ]);
+
+  return (
+    <>
+      <JsonLd data={breadcrumbJsonLd} />
+      <ShopCatalog categories={coffeeCategories} products={coffeeProducts} />
+    </>
+  );
 }

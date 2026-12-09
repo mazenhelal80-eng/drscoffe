@@ -5,12 +5,16 @@ import { BRAND_INFO } from "@/lib/constants/navigation";
 import { ContinueExploring } from "@/components/shared/ContinueExploring";
 
 export const metadata: Metadata = {
-  title: "خدمة وسياسة التوصيل — DR's Coffee | توصيل منزلي سريع في مدينة السادات",
+  title: "خدمة وسياسة التوصيل داخل مدينة السادات",
   description:
-    "تعرف على خدمة وسياسة توصيل القهوة في مدينة السادات من DR's Coffee. الدفع عند الاستلام (COD)، وتأكيد مصاريف التوصيل هاتفياً من المتجر، مع تغليف محكم يحفظ طزاجة الحبوب.",
+    "تعرف على خدمة وسياسة توصيل البن الطازج والمشروبات في مدينة السادات من Doctor's Coffee (دكتورز كوفي). الدفع عند الاستلام وتأكيد الطلب عبر واتساب.",
+  alternates: {
+    canonical: "/delivery",
+  },
   openGraph: {
-    title: "التوصيل المنزلي — DR's Coffee مدينة السادات",
-    description: "قهوتك المفضلة طازجة لحد باب بيتك في السادات.",
+    title: "التوصيل المنزلي داخل مدينة السادات | Doctor's Coffee",
+    description: "قهوتك المفضلة طازجة لحد باب بيتك في مدينة السادات من تروفال مول.",
+    url: "/delivery",
     locale: "ar_EG",
     type: "website",
   },
@@ -50,8 +54,8 @@ export default function DeliveryPage() {
       a: "الدفع متاح حصرياً نقداً عند الاستلام (Cash on Delivery - COD) عند وصول المندوب واستلامك لأكياس القهوة.",
     },
     {
-      q: "هل يمكنني تتبع حالة طلبي بعد إتمامه؟",
-      a: "نعم؛ بمجرد إتمام الطلب تحصل على رقم الطلب ورمز التتبع السري، ويمكنك في أي لحظة الدخول إلى صفحة تتبع الطلب لمتابعة حالة التجهيز وخروج المندوب.",
+      q: "كيف أتابع حالة طلبي بعد إتمامه؟",
+      a: "بمجرد تأكيد طلبك عبر واتساب مع فريق فرع تروفال مول، نتابع معك مباشرة موعد التحضير وخروج المندوب حتى استلام الطلب.",
     },
     {
       q: "ماذا لو رغبت في تعديل العنوان أو إلغاء الطلب؟",
@@ -187,10 +191,10 @@ export default function DeliveryPage() {
                 تصفح الكتالوج واطلب الآن ☕
               </Link>
               <Link
-                href="/track"
+                href="/drinks"
                 className="w-full sm:w-auto px-6 py-3 rounded-xl bg-surface-base border border-border-default hover:bg-white text-xs sm:text-sm font-bold text-palette-dark-espresso transition-colors text-center"
               >
-                تتبع طلب حالي 🔍
+                تصفح قائمة المشروبات
               </Link>
             </div>
           </div>
@@ -230,7 +234,7 @@ export default function DeliveryPage() {
       <ContinueExploring
         preset="delivery"
         title="استمر في استكشاف الموقع"
-        subtitle="تصفح قائمة حبوب البن المتاحة، أو تتبع طلبك، أو تواصل مع خدمة العملاء."
+        subtitle="تصفح قائمة حبوب البن المتاحة، أو قائمة المشروبات، أو تواصل مع خدمة العملاء."
       />
     </div>
   );

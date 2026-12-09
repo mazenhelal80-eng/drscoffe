@@ -21,7 +21,11 @@ interface OrderCreationResult {
 
 interface RequestItem {
   productId: string;
+  variantId?: string;
   variantKey: string;
+  grindPreference?: string;
+  temperature?: string;
+  addonIds?: string[];
   quantity: number;
 }
 
@@ -145,7 +149,11 @@ export async function POST(request: Request) {
       deliveryNotes,
       items: (items as RequestItem[]).map((it) => ({
         productId: it.productId,
+        variantId: typeof it.variantId === 'string' ? it.variantId.trim() : undefined,
         variantKey: it.variantKey,
+        grindPreference: typeof it.grindPreference === 'string' ? it.grindPreference.trim() : undefined,
+        temperature: typeof it.temperature === 'string' ? it.temperature.trim() : undefined,
+        addonIds: Array.isArray(it.addonIds) ? it.addonIds.filter((a): a is string => typeof a === 'string') : [],
         quantity: it.quantity,
       })),
     };

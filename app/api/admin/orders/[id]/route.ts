@@ -109,7 +109,17 @@ export async function PATCH(request: Request, context: RouteContext) {
     // 2. Advance Status Lifecycle
     else if (body.action === 'update_status') {
       const targetStatus: OrderStatus = body.status;
-      const validStatuses: OrderStatus[] = ['pending_review', 'confirmed', 'preparing', 'out_for_delivery', 'delivered', 'cancelled'];
+      const validStatuses: OrderStatus[] = [
+        'pending_review',
+        'awaiting_whatsapp_confirmation',
+        'confirmed',
+        'preparing',
+        'ready',
+        'out_for_delivery',
+        'delivered',
+        'completed',
+        'cancelled',
+      ];
       if (!validStatuses.includes(targetStatus)) {
         return NextResponse.json({ error: 'INVALID_STATUS', message: 'حالة الطلب غير صالحة.' }, { status: 400 });
       }

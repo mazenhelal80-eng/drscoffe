@@ -1,7 +1,7 @@
 // ==============================================================================
-// DR's Coffee — TypeScript Database Definitions
+// DR's Coffee — TypeScript Database Definitions (Synchronized with Live Schema)
 // File: types/database.ts
-// Matches PostgreSQL Schema from supabase/migrations/
+// Matches PostgreSQL Schema from supabase/migrations/ (20261119 -> 20261209)
 // ==============================================================================
 
 export type Json =
@@ -14,10 +14,13 @@ export type Json =
 
 export type OrderStatus =
   | 'pending_review'
+  | 'awaiting_whatsapp_confirmation'
   | 'confirmed'
   | 'preparing'
+  | 'ready'
   | 'out_for_delivery'
   | 'delivered'
+  | 'completed'
   | 'cancelled';
 
 export type PaymentMethod = 'cod';
@@ -25,7 +28,16 @@ export type PaymentStatus = 'unpaid' | 'collected';
 export type AdminRoleType = 'super_admin' | 'store_manager' | 'branch_tablet';
 export type ContactMessageType = 'inquiry' | 'wholesale' | 'complaint';
 export type ContactMessageStatus = 'new' | 'read' | 'archived';
-export type CategoryType = 'beans' | 'hot_drinks' | 'cold_drinks';
+export type CategoryType =
+  | 'beans'
+  | 'hot_drinks'
+  | 'cold_drinks'
+  | 'drinks'
+  | 'accessories'
+  | 'addons'
+  | 'general';
+export type DiscountType = 'percentage' | 'fixed';
+export type VariantType = 'weight' | 'size' | 'unit';
 
 export type Database = {
   public: {
@@ -36,9 +48,13 @@ export type Database = {
           slug: string;
           name_ar: string;
           name_en: string;
+          description_ar: string | null;
+          description_en: string | null;
+          image_url: string | null;
           type: CategoryType;
           display_order: number;
           is_active: boolean;
+          is_visible: boolean;
           created_at: string;
           updated_at: string;
         };
@@ -47,9 +63,13 @@ export type Database = {
           slug: string;
           name_ar: string;
           name_en: string;
+          description_ar?: string | null;
+          description_en?: string | null;
+          image_url?: string | null;
           type: CategoryType;
           display_order?: number;
           is_active?: boolean;
+          is_visible?: boolean;
           created_at?: string;
           updated_at?: string;
         };
@@ -58,9 +78,13 @@ export type Database = {
           slug?: string;
           name_ar?: string;
           name_en?: string;
+          description_ar?: string | null;
+          description_en?: string | null;
+          image_url?: string | null;
           type?: CategoryType;
           display_order?: number;
           is_active?: boolean;
+          is_visible?: boolean;
           created_at?: string;
           updated_at?: string;
         };
@@ -76,11 +100,20 @@ export type Database = {
           description_ar: string;
           description_en: string | null;
           image_url: string;
+          additional_images: string[];
+          sku: string | null;
+          product_type: string;
           roast_level: string | null;
-          intensity: number | null;
+          origin: string | null;
+          flavor_notes: string[];
+          preparation_recommendations: string[];
+          temperature_options: string[];
+          badge_label: string | null;
           is_featured: boolean;
+          is_best_seller: boolean;
           is_published: boolean;
-          display_order: number;
+          is_active: boolean;
+          display_priority: number;
           created_at: string;
           updated_at: string;
         };
@@ -93,11 +126,20 @@ export type Database = {
           description_ar: string;
           description_en?: string | null;
           image_url: string;
+          additional_images?: string[];
+          sku?: string | null;
+          product_type?: string;
           roast_level?: string | null;
-          intensity?: number | null;
+          origin?: string | null;
+          flavor_notes?: string[];
+          preparation_recommendations?: string[];
+          temperature_options?: string[];
+          badge_label?: string | null;
           is_featured?: boolean;
+          is_best_seller?: boolean;
           is_published?: boolean;
-          display_order?: number;
+          is_active?: boolean;
+          display_priority?: number;
           created_at?: string;
           updated_at?: string;
         };
@@ -110,11 +152,20 @@ export type Database = {
           description_ar?: string;
           description_en?: string | null;
           image_url?: string;
+          additional_images?: string[];
+          sku?: string | null;
+          product_type?: string;
           roast_level?: string | null;
-          intensity?: number | null;
+          origin?: string | null;
+          flavor_notes?: string[];
+          preparation_recommendations?: string[];
+          temperature_options?: string[];
+          badge_label?: string | null;
           is_featured?: boolean;
+          is_best_seller?: boolean;
           is_published?: boolean;
-          display_order?: number;
+          is_active?: boolean;
+          display_priority?: number;
           created_at?: string;
           updated_at?: string;
         };
@@ -128,8 +179,14 @@ export type Database = {
           label_ar: string;
           label_en: string;
           weight_grams: number | null;
+          size_ml: number | null;
           price: number;
+          sku: string | null;
+          stock_quantity: number | null;
+          track_inventory: boolean;
+          variant_type: VariantType;
           is_available: boolean;
+          display_order: number;
           created_at: string;
           updated_at: string;
         };
@@ -140,8 +197,14 @@ export type Database = {
           label_ar: string;
           label_en: string;
           weight_grams?: number | null;
+          size_ml?: number | null;
           price: number;
+          sku?: string | null;
+          stock_quantity?: number | null;
+          track_inventory?: boolean;
+          variant_type?: VariantType;
           is_available?: boolean;
+          display_order?: number;
           created_at?: string;
           updated_at?: string;
         };
@@ -152,8 +215,104 @@ export type Database = {
           label_ar?: string;
           label_en?: string;
           weight_grams?: number | null;
+          size_ml?: number | null;
+          price?: number;
+          sku?: string | null;
+          stock_quantity?: number | null;
+          track_inventory?: boolean;
+          variant_type?: VariantType;
+          is_available?: boolean;
+          display_order?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      discounts: {
+        Row: {
+          id: string;
+          name: string;
+          display_label: string | null;
+          discount_type: DiscountType;
+          discount_value: number;
+          product_id: string | null;
+          variant_id: string | null;
+          category_id: string | null;
+          starts_at: string | null;
+          ends_at: string | null;
+          is_active: boolean;
+          priority: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          display_label?: string | null;
+          discount_type: DiscountType;
+          discount_value: number;
+          product_id?: string | null;
+          variant_id?: string | null;
+          category_id?: string | null;
+          starts_at?: string | null;
+          ends_at?: string | null;
+          is_active?: boolean;
+          priority?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          display_label?: string | null;
+          discount_type?: DiscountType;
+          discount_value?: number;
+          product_id?: string | null;
+          variant_id?: string | null;
+          category_id?: string | null;
+          starts_at?: string | null;
+          ends_at?: string | null;
+          is_active?: boolean;
+          priority?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      product_addons: {
+        Row: {
+          id: string;
+          product_id: string | null;
+          category_id: string | null;
+          name_ar: string;
+          name_en: string | null;
+          price: number;
+          is_available: boolean;
+          display_order: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          product_id?: string | null;
+          category_id?: string | null;
+          name_ar: string;
+          name_en?: string | null;
+          price: number;
+          is_available?: boolean;
+          display_order?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          product_id?: string | null;
+          category_id?: string | null;
+          name_ar?: string;
+          name_en?: string | null;
           price?: number;
           is_available?: boolean;
+          display_order?: number;
           created_at?: string;
           updated_at?: string;
         };
@@ -203,6 +362,7 @@ export type Database = {
           payment_method: PaymentMethod;
           payment_status: PaymentStatus;
           subtotal: number;
+          discount_total: number;
           delivery_fee: number | null;
           delivery_fee_confirmed: boolean;
           total: number | null;
@@ -226,6 +386,7 @@ export type Database = {
           payment_method?: PaymentMethod;
           payment_status?: PaymentStatus;
           subtotal: number;
+          discount_total?: number;
           delivery_fee?: number | null;
           delivery_fee_confirmed?: boolean;
           total?: number | null;
@@ -249,6 +410,7 @@ export type Database = {
           payment_method?: PaymentMethod;
           payment_status?: PaymentStatus;
           subtotal?: number;
+          discount_total?: number;
           delivery_fee?: number | null;
           delivery_fee_confirmed?: boolean;
           total?: number | null;
@@ -271,6 +433,13 @@ export type Database = {
           product_name_en_snapshot: string;
           variant_key_snapshot: string;
           variant_label_ar_snapshot: string;
+          grind_preference: string | null;
+          temperature_snapshot: string | null;
+          addons_snapshot: Json;
+          addons_total: number;
+          original_unit_price_snapshot: number | null;
+          discount_amount_snapshot: number;
+          discount_label_snapshot: string | null;
           unit_price_snapshot: number;
           quantity: number;
           line_total: number;
@@ -285,6 +454,13 @@ export type Database = {
           product_name_en_snapshot: string;
           variant_key_snapshot: string;
           variant_label_ar_snapshot: string;
+          grind_preference?: string | null;
+          temperature_snapshot?: string | null;
+          addons_snapshot?: Json;
+          addons_total?: number;
+          original_unit_price_snapshot?: number | null;
+          discount_amount_snapshot?: number;
+          discount_label_snapshot?: string | null;
           unit_price_snapshot: number;
           quantity: number;
           line_total: number;
@@ -299,6 +475,13 @@ export type Database = {
           product_name_en_snapshot?: string;
           variant_key_snapshot?: string;
           variant_label_ar_snapshot?: string;
+          grind_preference?: string | null;
+          temperature_snapshot?: string | null;
+          addons_snapshot?: Json;
+          addons_total?: number;
+          original_unit_price_snapshot?: number | null;
+          discount_amount_snapshot?: number;
+          discount_label_snapshot?: string | null;
           unit_price_snapshot?: number;
           quantity?: number;
           line_total?: number;
@@ -341,6 +524,7 @@ export type Database = {
           id: string;
           user_id: string;
           role: AdminRoleType;
+          display_name: string | null;
           is_active: boolean;
           created_at: string;
           updated_at: string;
@@ -349,6 +533,7 @@ export type Database = {
           id?: string;
           user_id: string;
           role: AdminRoleType;
+          display_name?: string | null;
           is_active?: boolean;
           created_at?: string;
           updated_at?: string;
@@ -357,6 +542,7 @@ export type Database = {
           id?: string;
           user_id?: string;
           role?: AdminRoleType;
+          display_name?: string | null;
           is_active?: boolean;
           created_at?: string;
           updated_at?: string;
@@ -427,4 +613,4 @@ export type Database = {
       [_ in never]: never;
     };
   };
-}
+};

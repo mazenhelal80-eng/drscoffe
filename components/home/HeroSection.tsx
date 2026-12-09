@@ -1,127 +1,283 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { BRAND_INFO } from "@/lib/constants/navigation";
+
+const DESKTOP_VIDEO_SRC = "/brand/hero-desktop-16x9.mp4";
+const MOBILE_VIDEO_SRC = "/brand/hero-mobile-9x16.mp4";
 
 export default function HeroSection() {
+  const [viewportMode, setViewportMode] = useState<"desktop" | "mobile" | null>(
+    null
+  );
+  const [reducedMotion, setReducedMotion] = useState<boolean>(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const desktopMq = window.matchMedia("(min-width: 768px)");
+    const motionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const syncState = () => {
+      setViewportMode(desktopMq.matches ? "desktop" : "mobile");
+      setReducedMotion(motionMq.matches);
+    };
+
+    syncState();
+    desktopMq.addEventListener("change", syncState);
+    motionMq.addEventListener("change", syncState);
+
+    return () => {
+      desktopMq.removeEventListener("change", syncState);
+      motionMq.removeEventListener("change", syncState);
+    };
+  }, []);
+
+  const activeVideoSrc =
+    viewportMode === "desktop"
+      ? DESKTOP_VIDEO_SRC
+      : viewportMode === "mobile"
+      ? MOBILE_VIDEO_SRC
+      : null;
+
+  // Ensure smooth reload & autoplay when switching video sources on live viewport resize
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !activeVideoSrc || reducedMotion) return;
+    video.load();
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => {
+        // Ignore autoplay promise rejection if browser defers until visibility
+      });
+    }
+  }, [activeVideoSrc, reducedMotion]);
+
   return (
     <section
       id="hero"
-      aria-labelledby="hero-title"
-      className="relative min-h-[calc(100svh-3.5rem)] md:min-h-[calc(100vh-4rem)] flex items-center justify-center overflow-hidden bg-[#F5E8DA] text-[#2D1D13] py-10 sm:py-14 md:py-20 px-4"
+      aria-labelledby="hero-title-desktop hero-title-mobile"
+      className="relative w-full overflow-hidden bg-[#2D1D13] text-[#FAF6F0] min-h-[calc(100svh-3.5rem)] md:min-h-[clamp(620px,86vh,860px)] flex flex-col"
     >
-      <div className="relative z-10 w-full max-w-[880px] mx-auto text-center flex flex-col items-center">
-        
-        {/* Eyebrow Pill */}
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FAF6F0]/90 border border-[#B99A79]/50 text-[#765333] text-xs md:text-sm font-semibold tracking-wide mb-4 shadow-xs select-none">
-          <span aria-hidden="true">☕</span>
-          <span>DR&apos;s Coffee • مدينة السادات</span>
-          <span className="opacity-40" aria-hidden="true">|</span>
-          <span className="font-editorial text-sm tracking-normal">Specialty Roastery</span>
-        </div>
-
-        {/* Video Stage — Seamlessly blended into clean warm cream background */}
-        <div
-          className="hero-video-stage mb-3 relative flex items-center justify-center"
-          style={{
-            WebkitMaskImage: "radial-gradient(ellipse 70% 68% at 50% 50%, black 50%, transparent 98%)",
-            maskImage: "radial-gradient(ellipse 70% 68% at 50% 50%, black 50%, transparent 98%)",
-          }}
-        >
-          {/* Animated Logo Video with multiply blend into #F5E8DA */}
+      {/* 1. Background Cinematic Video Layer (Downloads ONLY the active breakpoint video) */}
+      <div className="absolute inset-0 z-0 overflow-hidden bg-[#2D1D13]" aria-hidden="true">
+        {activeVideoSrc && !reducedMotion ? (
           <video
-            className="hero-video-element w-full h-full object-contain mix-blend-multiply block"
+            ref={videoRef}
+            key={activeVideoSrc}
+            src={activeVideoSrc}
+            className="w-full h-full object-cover object-center md:object-[62%_65%] scale-[1.01]"
             autoPlay
             muted
             loop
             playsInline
-            preload="auto"
-            poster="/brand/logo-animated-poster.png"
-            aria-label="شعار DR's Coffee المتحرك — بن الدوك"
-          >
-            <source src="/brand/coffee-brand-logo.mp4" type="video/mp4" />
-          </video>
-
-          {/* Static Fallback using Transparent Logo (Zero rectangular edges) */}
-          <div className="hero-fallback-element hidden w-full h-full flex items-center justify-center p-4">
+            preload="metadata"
+            aria-hidden="true"
+          />
+        ) : (
+          /* Reduced-Motion & Pre-Hydration Ambient Fallback */
+          <div className="w-full h-full bg-gradient-to-br from-[#2D1D13] via-[#3A2417] to-[#1D120B] flex items-center justify-center md:justify-start md:pr-[12%]">
             <Image
-              src="/brand/logo-dark.png"
-              alt="شعار DR's Coffee — بن الدوك"
+              src="/brand/logo-light.png"
+              alt=""
               width={260}
               height={260}
               priority
-              className="max-h-full w-auto object-contain"
+              className="opacity-20 w-48 md:w-64 h-auto object-contain select-none"
             />
           </div>
+        )}
+      </div>
+
+      {/* 2. Adaptive Directional Cinematic Overlays */}
+      {/* Desktop Overlay: Protects LEFT text column while keeping RIGHT cup & logo unobstructed */}
+      <div
+        aria-hidden="true"
+        className="hidden md:block absolute inset-0 z-10 pointer-events-none"
+        style={{
+          background:
+            "linear-gradient(90deg, rgba(22,13,8,0.90) 0%, rgba(45,29,19,0.74) 32%, rgba(45,29,19,0.28) 52%, rgba(45,29,19,0.05) 74%, rgba(22,13,8,0.16) 100%)",
+        }}
+      />
+      {/* Desktop Top & Bottom Edge Feathering for seamless header & section transition */}
+      <div
+        aria-hidden="true"
+        className="hidden md:block absolute inset-x-0 top-0 h-20 z-10 pointer-events-none bg-gradient-to-b from-[#2D1D13]/60 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="hidden md:block absolute inset-x-0 bottom-0 h-24 z-10 pointer-events-none bg-gradient-to-t from-[#2D1D13]/75 via-[#2D1D13]/25 to-transparent"
+      />
+
+      {/* Mobile Overlays: Top vignette for headline + Bottom vignette for CTAs; center 40%–78% left crystal clear for cup & logo */}
+      <div
+        aria-hidden="true"
+        className="md:hidden absolute inset-x-0 top-0 h-[44%] z-10 pointer-events-none"
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(20,12,7,0.92) 0%, rgba(45,29,19,0.68) 52%, rgba(45,29,19,0) 100%)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="md:hidden absolute inset-x-0 bottom-0 h-[34%] z-10 pointer-events-none"
+        style={{
+          background:
+            "linear-gradient(0deg, rgba(20,12,7,0.95) 0%, rgba(45,29,19,0.75) 54%, rgba(45,29,19,0) 100%)",
+        }}
+      />
+
+      {/* 3. DESKTOP ART-DIRECTED COMPOSITION (≥ 768px)
+          In RTL, justify-end places the editorial block cleanly into the LEFT negative space,
+          leaving the steaming DOCTOR'S COFFEE cup on the RIGHT completely unobstructed. */}
+      <div className="hidden md:flex relative z-20 flex-1 w-full max-w-7xl mx-auto px-6 lg:px-10 xl:px-12 py-12 lg:py-16 items-center justify-end">
+        <div className="w-full max-w-[450px] lg:max-w-[510px] text-right space-y-6">
+          {/* Editorial Eyebrow */}
+          <div className="inline-flex items-center gap-3 text-[#D8C1A7]">
+            <span className="w-8 h-px bg-[#B99A79]" aria-hidden="true" />
+            <span className="font-editorial text-xs lg:text-sm uppercase tracking-[0.22em] font-semibold" dir="ltr">
+              Specialty Roastery • Sadat City
+            </span>
+          </div>
+
+          {/* Expressive Arabic Headline */}
+          <h1
+            id="hero-title-desktop"
+            className="hero-text-shadow font-arabic font-bold text-[#FAF6F0] leading-[1.18] tracking-normal"
+            style={{ fontSize: "clamp(2.35rem, 3.9vw, 3.65rem)" }}
+          >
+            قهوة في السادات
+            <span className="block mt-1.5">
+              يعني{" "}
+              <span className="font-editorial font-semibold text-[#D8C1A7] tracking-normal" dir="ltr">
+                DR&apos;s Coffee
+              </span>
+            </span>
+          </h1>
+
+          {/* Short Supporting Copy */}
+          <p
+            className="hero-text-shadow-sm font-arabic text-[#F5E8DA]/90 leading-[1.8] max-w-[38ch]"
+            style={{ fontSize: "clamp(0.95rem, 1.15vw, 1.1rem)" }}
+          >
+            حبوب أرابيكا منتقاة وتحميص طازج بعناية، مع طحن مخصص لطريقة تحضيرك بأوزان تبدأ من 150 جرام وتوصيل محلي داخل مدينة السادات.
+          </p>
+
+          {/* Primary & Secondary CTAs */}
+          <div className="flex flex-wrap items-center gap-3.5 pt-1">
+            <Link
+              href="/shop"
+              prefetch={false}
+              data-testid="hero-primary-cta"
+              className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-[#A87545] hover:bg-[#765333] active:scale-[0.98] text-[#FAF6F0] font-bold text-sm lg:text-base shadow-[0_10px_28px_rgba(15,8,4,0.45)] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8C1A7]"
+            >
+              <span>تسوق أصناف القهوة</span>
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M19 12H5M12 19l-7-7 7-7" />
+              </svg>
+            </Link>
+
+            <a
+              href="#featured-products"
+              data-testid="hero-secondary-cta"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-[#D8C1A7]/70 hover:border-[#FAF6F0] bg-[#2D1D13]/35 hover:bg-[#FAF6F0] text-[#FAF6F0] hover:text-[#2D1D13] font-semibold text-sm lg:text-base transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8C1A7]"
+            >
+              <span>الأصناف المميزة</span>
+            </a>
+          </div>
+
+          {/* Subtle Editorial Trust & Quick Links Footer */}
+          <div className="pt-5 border-t border-[#B99A79]/30 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#D8C1A7]">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#A87545]" aria-hidden="true" />
+              <span>تروفال مول — مدينة السادات</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#A87545]" aria-hidden="true" />
+              <span>عبوات تبدأ من 150 جرام</span>
+            </span>
+            <a
+              href={BRAND_INFO.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-[#FAF6F0] hover:text-[#D8C1A7] underline underline-offset-4 transition-colors"
+            >
+              <span>تواصل واتساب</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* 4. MOBILE ART-DIRECTED COMPOSITION (< 768px — 9:16 Portrait Video)
+          Headline floats cleanly in the dark bokeh zone ABOVE the cup;
+          CTAs anchor cleanly BELOW the cup so the cup & DOCTOR'S COFFEE logo stay unobstructed. */}
+      <div className="flex md:hidden relative z-20 flex-1 flex-col justify-between min-h-[calc(100svh-3.5rem)] px-5 pt-7 pb-6 text-center">
+        {/* Top Safe Zone: Eyebrow + Headline + Concise Subcopy */}
+        <div className="space-y-2.5 max-w-[340px] mx-auto">
+          <p
+            className="font-editorial text-[11px] uppercase tracking-[0.22em] text-[#D8C1A7] font-semibold"
+            dir="ltr"
+          >
+            Specialty Roastery • Sadat City
+          </p>
+
+          <h1
+            id="hero-title-mobile"
+            className="hero-text-shadow font-arabic font-bold text-[#FAF6F0] leading-[1.22]"
+            style={{ fontSize: "clamp(1.75rem, 7.2vw, 2.35rem)" }}
+          >
+            قهوة في السادات يعني{" "}
+            <span className="font-editorial font-semibold text-[#D8C1A7] block mt-0.5" dir="ltr">
+              DR&apos;s Coffee
+            </span>
+          </h1>
+
+          <p className="hero-text-shadow-sm font-arabic text-xs sm:text-sm text-[#F5E8DA]/90 leading-[1.7] max-w-[30ch] mx-auto">
+            تحميص طازج وطحن مخصص لذوقك بأوزان تبدأ من 150 جرام.
+          </p>
         </div>
 
-        {/* Main Headline */}
-        <h1
-          id="hero-title"
-          className="font-arabic text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] font-bold text-[#2D1D13] leading-[1.25] tracking-tight mb-3 md:mb-4 max-w-[820px] mx-auto"
-        >
-          قهوة في السادات يعني{" "}
-          <span className="text-[#765333] relative inline-block">
-            DR&apos;s Coffee
-          </span>
-        </h1>
+        {/* Middle Safe Window — Intentionally open for espresso pour, steam, cup & logo */}
+        <div className="flex-1 min-h-[210px]" aria-hidden="true" />
 
-        {/* Supporting Sentence */}
-        <p className="font-arabic text-base sm:text-lg md:text-xl text-[#594536] max-w-[54ch] mx-auto font-medium leading-relaxed mb-8">
-          اختار البن اللي يناسب ذوقك، منتقى من أجود المحاصيل ومحمص بعناية فائقة لتستمتع بمذاق متوازن من أول فنجان.
-        </p>
-
-        {/* Call to Actions (CTAs) */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4 w-full max-w-xs sm:max-w-none mx-auto">
-          {/* Primary CTA */}
+        {/* Bottom Action Dock: Tactile CTAs below the cup */}
+        <div className="w-full max-w-[340px] mx-auto space-y-2.5">
           <Link
             href="/shop"
             prefetch={false}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-xl bg-[#765333] text-[#FAF6F0] font-bold text-base shadow-[0_4px_16px_rgba(118,83,51,0.25)] hover:bg-[#594536] hover:shadow-[0_8px_24px_rgba(89,69,54,0.35)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
+            data-testid="hero-mobile-primary-cta"
+            className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#A87545] hover:bg-[#765333] active:scale-[0.98] text-[#FAF6F0] font-bold text-sm shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-all"
           >
-            <span>اكتشف البن</span>
-            {/* RTL Arrow pointing left (forward in Arabic) */}
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
+            <span>تسوق أصناف القهوة</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
               <path d="M19 12H5M12 19l-7-7 7-7" />
             </svg>
           </Link>
 
-          {/* Secondary CTA */}
-          <a
-            href="https://wa.me/201038314642"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-[#FAF6F0] text-[#2D1D13] border-2 border-[#765333] hover:bg-[#765333] hover:text-[#FAF6F0] font-bold text-base shadow-xs hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
-          >
-            <span>اطلب لحد باب البيت</span>
-            <span aria-hidden="true" className="text-lg">🛵</span>
-          </a>
-        </div>
-
-        {/* Brand Trust Indicators */}
-        <div
-          className="flex flex-wrap items-center justify-center gap-3 sm:gap-5 mt-9 sm:mt-11 pt-6 sm:pt-7 border-t border-[#B99A79]/35 w-full"
-          aria-label="مميزات المتجر والتحميص"
-        >
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#FAF6F0]/80 border border-[#D8C1A7] text-xs sm:text-sm text-[#594536] font-semibold">
-            <span aria-hidden="true">✨</span>
-            <span>حبوب أرابيكا نقية وتوليفات معتمدة</span>
-          </div>
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#FAF6F0]/80 border border-[#D8C1A7] text-xs sm:text-sm text-[#594536] font-semibold">
-            <span aria-hidden="true">🔥</span>
-            <span>طحن مخصص طازج لكل طريقة تحضير</span>
-          </div>
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#FAF6F0]/80 border border-[#D8C1A7] text-xs sm:text-sm text-[#594536] font-semibold">
-            <span aria-hidden="true">📍</span>
-            <span>ترافال مول — مدينة السادات</span>
+          <div className="grid grid-cols-2 gap-2">
+            <a
+              href="#featured-products"
+              className="min-h-[42px] inline-flex items-center justify-center px-3 py-2 rounded-xl border border-[#D8C1A7]/70 bg-[#2D1D13]/55 text-[#FAF6F0] text-xs font-semibold transition-colors hover:bg-[#FAF6F0] hover:text-[#2D1D13]"
+            >
+              الأصناف المميزة
+            </a>
+            <Link
+              href="/drinks"
+              className="min-h-[42px] inline-flex items-center justify-center px-3 py-2 rounded-xl border border-[#D8C1A7]/70 bg-[#2D1D13]/55 text-[#FAF6F0] text-xs font-semibold transition-colors hover:bg-[#FAF6F0] hover:text-[#2D1D13]"
+            >
+              قائمة المشروبات
+            </Link>
           </div>
         </div>
       </div>

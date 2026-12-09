@@ -6,12 +6,16 @@ import { BRAND_INFO } from "@/lib/constants/navigation";
 import { ContinueExploring } from "@/components/shared/ContinueExploring";
 
 export const metadata: Metadata = {
-  title: "من نحن — حكاية ومحمصة DR's Coffee | حبوب بن مختصة في مدينة السادات",
+  title: "عن محمصة Doctor's Coffee — تروفال مول، مدينة السادات",
   description:
-    "تعرف على حكاية DR's Coffee في مول تروفال بمدينة السادات. رحلة شغف بالبن النقي، وضبط بروفايلات التحميص الحرفي، وتجارب التذوق لتقديم أفضل فنجان قهوة.",
+    "تعرف على حكاية Doctor's Coffee (دكتورز كوفي) في تروفال مول بمدينة السادات. رحلة شغف بالبن النقي، وضبط بروفايلات التحميص الحرفي لتقديم أفضل فنجان قهوة.",
+  alternates: {
+    canonical: "/about",
+  },
   openGraph: {
-    title: "من نحن — DR's Coffee | قهوة في السادات يعني DR's Coffee",
-    description: "محمصة وحبوب بن مختصة في مول تروفال بمدينة السادات.",
+    title: "عن محمصة Doctor's Coffee — مدينة السادات",
+    description: "محمصة وحبوب بن مختصة في تروفال مول بمدينة السادات.",
+    url: "/about",
     locale: "ar_EG",
     type: "website",
   },
