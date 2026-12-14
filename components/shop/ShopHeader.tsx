@@ -25,7 +25,7 @@ export default function ShopHeader() {
 
         {/* Subtitle */}
         <p className="text-sm sm:text-base md:text-lg text-[#594536] max-w-2xl mx-auto leading-relaxed">
-          اختر توليفتك المفضلة والوزن المناسب ابتداءً من 150 جرام حتى 1 كيلو، وحدد درجة الطحن المفضلة لتصل إليك طازجة داخل مدينة السادات.
+          اختر توليفتك المفضلة والوزن المناسب ابتداءً من 125 جرام حتى 1 كيلو، وحدد درجة الطحن المفضلة لتصل إليك طازجة داخل مدينة السادات.
         </p>
 
         {/* Quick Highlights Row */}
@@ -40,7 +40,7 @@ export default function ShopHeader() {
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#765333" strokeWidth="2" aria-hidden="true">
               <path d="M12 3v18M3 9h18M5 9l-2 7h6l-2-7M19 9l-2 7h6l-2-7" />
             </svg>
-            <span>أوزان تبدأ من 150g حتى 1kg</span>
+            <span>أوزان تبدأ من 125g حتى 1kg</span>
           </span>
           <Link
             href="/drinks"

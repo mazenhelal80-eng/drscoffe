@@ -18,7 +18,7 @@ export const instant = false;
 export const metadata: Metadata = {
   title: "بن وقهوة مختصة في مدينة السادات | Doctor's Coffee",
   description:
-    "محمصة Doctor's Coffee (دكتورز كوفي) في تروفال مول، مدينة السادات — حبوب بن طازجة بأوزان تبدأ من 150g حتى 1kg وطحن مخصص ومشروبات قهوة مختصة.",
+    "محمصة Doctor's Coffee (دكتورز كوفي) في تروفال مول، مدينة السادات — حبوب بن طازجة بأوزان تبدأ من 125g حتى 1kg وطحن مخصص ومشروبات قهوة مختصة.",
   alternates: {
     canonical: "/",
   },

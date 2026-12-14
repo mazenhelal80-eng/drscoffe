@@ -40,7 +40,7 @@ BEGIN
         (v_prod_id, '1000g', 'كيلو كامل (1kg)', '1kg', 1000, 880.00, 'weight', true, 1),
         (v_prod_id, '500g', 'نصف كيلو (500g)', '500g', 500, 440.00, 'weight', true, 2),
         (v_prod_id, '250g', 'ربع كيلو (250g)', '250g', 250, 220.00, 'weight', true, 3),
-        (v_prod_id, '150g', '150 جرام', '150g', 150, 132.00, 'weight', true, 4);
+        (v_prod_id, '125g', '125 جرام', '125g', 125, 110.00, 'weight', true, 4);
 
     INSERT INTO public.products (slug, category_id, name_ar, name_en, description_ar, description_en, image_url, roast_level, flavor_notes, badge_label, product_type, is_featured, is_best_seller, is_published, is_active, display_priority)
     VALUES ('blend-caffeine', (SELECT id FROM public.categories WHERE slug = 'el-dok-blends'), 'توليفة الكافيين', 'The Caffeine Blend', 'كافيين عالٍ، وشـي وقوام كثيف ومرارة محسومة.', 'High caffeine, rich crema, heavy body & bold bitterness.', '/images/blends/blend-caffeine.jpg', 'تحميص داكن متوسط', ARRAY['كافيين عالٍ', 'قوام كثيف', 'مرارة واضحة'], 'الأعلى كافيين', 'beans', true, true, true, true, 1999)
@@ -50,7 +50,7 @@ BEGIN
         (v_prod_id, '1000g', 'كيلو كامل (1kg)', '1kg', 1000, 640.00, 'weight', true, 1),
         (v_prod_id, '500g', 'نصف كيلو (500g)', '500g', 500, 320.00, 'weight', true, 2),
         (v_prod_id, '250g', 'ربع كيلو (250g)', '250g', 250, 160.00, 'weight', true, 3),
-        (v_prod_id, '150g', '150 جرام', '150g', 150, 96.00, 'weight', true, 4);
+        (v_prod_id, '125g', '125 جرام', '125g', 125, 80.00, 'weight', true, 4);
 
     INSERT INTO public.products (slug, category_id, name_ar, name_en, description_ar, description_en, image_url, roast_level, flavor_notes, badge_label, product_type, is_featured, is_best_seller, is_published, is_active, display_priority)
     VALUES ('blend-el-kaif-el-mawzoon', (SELECT id FROM public.categories WHERE slug = 'el-dok-blends'), 'توليفة الكيف الموزون', 'The Balanced Blend', 'كافيين موزون، وسط وقوام موزون ومرارة متوسطة.', 'Balanced caffeine, medium body & moderate bitterness.', '/images/blends/blend-el-kaif-el-mawzoon.jpg', 'تحميص متوسط متزن', ARRAY['كافيين موزون', 'قوام متوسط', 'مرارة متوسطة'], 'الأكثر توازناً', 'beans', true, true, true, true, 1998)
@@ -60,7 +60,7 @@ BEGIN
         (v_prod_id, '1000g', 'كيلو كامل (1kg)', '1kg', 1000, 720.00, 'weight', true, 1),
         (v_prod_id, '500g', 'نصف كيلو (500g)', '500g', 500, 360.00, 'weight', true, 2),
         (v_prod_id, '250g', 'ربع كيلو (250g)', '250g', 250, 180.00, 'weight', true, 3),
-        (v_prod_id, '150g', '150 جرام', '150g', 150, 108.00, 'weight', true, 4);
+        (v_prod_id, '125g', '125 جرام', '125g', 125, 90.00, 'weight', true, 4);
 
     INSERT INTO public.products (slug, category_id, name_ar, name_en, description_ar, description_en, image_url, roast_level, flavor_notes, badge_label, product_type, is_featured, is_best_seller, is_published, is_active, display_priority)
     VALUES ('blend-kaif-el-nokhba', (SELECT id FROM public.categories WHERE slug = 'el-dok-blends'), 'توليفة كيف النخبة', 'The Elite Blend', 'نسبة أرابيكا عالية — حموضة واضحة وطعم خرافي وشهي وقوام أخف.', 'High Arabica — vibrant acidity, phenomenal taste, lighter body.', '/images/blends/blend-kaif-el-nokhba.jpg', 'تحميص أرابيكا فاخر', ARRAY['أرابيكا عالية', 'حموضة واضحة', 'قوام أخف'], 'VIP', 'beans', true, true, true, true, 1997)
@@ -70,7 +70,7 @@ BEGIN
         (v_prod_id, '1000g', 'كيلو كامل (1kg)', '1kg', 1000, 960.00, 'weight', true, 1),
         (v_prod_id, '500g', 'نصف كيلو (500g)', '500g', 500, 480.00, 'weight', true, 2),
         (v_prod_id, '250g', 'ربع كيلو (250g)', '250g', 250, 240.00, 'weight', true, 3),
-        (v_prod_id, '150g', '150 جرام', '150g', 150, 144.00, 'weight', true, 4);
+        (v_prod_id, '125g', '125 جرام', '125g', 125, 120.00, 'weight', true, 4);
 
     INSERT INTO public.products (slug, category_id, name_ar, name_en, description_ar, description_en, image_url, product_type, is_featured, is_best_seller, is_published, is_active, display_priority)
     VALUES ('classic-fizz', (SELECT id FROM public.categories WHERE slug = 'fizz-drinks'), 'Classic Fizz', 'Classic Fizz', 'محضّر طازجاً من قسم مشروبات غازية في بار DR''s Coffee.', 'Freshly prepared from our Fizz Drinks menu at DR''s Coffee Bar.', '/images/menu/classic-fizz.png', 'cold_drinks', false, false, true, true, 996)

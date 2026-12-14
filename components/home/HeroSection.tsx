@@ -179,7 +179,7 @@ export default function HeroSection() {
             className="hero-text-shadow-sm font-arabic text-[#F5E8DA]/90 leading-[1.8] max-w-[38ch]"
             style={{ fontSize: "clamp(0.95rem, 1.15vw, 1.1rem)" }}
           >
-            حبوب أرابيكا منتقاة وتحميص طازج بعناية، مع طحن مخصص لطريقة تحضيرك بأوزان تبدأ من 150 جرام وتوصيل محلي داخل مدينة السادات.
+            حبوب أرابيكا منتقاة وتحميص طازج بعناية، مع طحن مخصص لطريقة تحضيرك بأوزان تبدأ من 125 جرام وتوصيل محلي داخل مدينة السادات.
           </p>
 
           {/* Primary & Secondary CTAs */}
@@ -223,7 +223,7 @@ export default function HeroSection() {
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-[#A87545]" aria-hidden="true" />
-              <span>عبوات تبدأ من 150 جرام</span>
+              <span>عبوات تبدأ من 125 جرام</span>
             </span>
             <a
               href={BRAND_INFO.whatsappUrl}
@@ -262,7 +262,7 @@ export default function HeroSection() {
           </h1>
 
           <p className="hero-text-shadow-sm font-arabic text-xs sm:text-sm text-[#F5E8DA]/90 leading-[1.7] max-w-[30ch] mx-auto">
-            تحميص طازج وطحن مخصص لذوقك بأوزان تبدأ من 150 جرام.
+            تحميص طازج وطحن مخصص لذوقك بأوزان تبدأ من 125 جرام.
           </p>
         </div>
 

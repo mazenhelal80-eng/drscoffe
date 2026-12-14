@@ -36,7 +36,7 @@ export default function FeaturedProducts({ products, totalCount }: FeaturedProdu
           </h2>
 
           <p className="text-sm sm:text-base text-palette-roasted-brown leading-relaxed">
-            نوفر تشكيلة منتقاة من حبوب القهوة الفاخرة المحضرة بعناية فائقة لتناسب كل ذوق وطريقة تحضير، ابتداءً من 150 جرام.
+            نوفر تشكيلة منتقاة من حبوب القهوة الفاخرة المحضرة بعناية فائقة لتناسب كل ذوق وطريقة تحضير، ابتداءً من 125 جرام.
           </p>
         </div>
 

@@ -1,11 +1,11 @@
 // ------------------------------------------------------------------
 // Package weights
-// 150g is the minimum package the business sells. A weight is only shown
+// 125g is the minimum package the business sells. A weight is only shown
 // for a product when that product has a real price for it in `prices`.
 // Never derive a price from another weight — add the business price here
 // (and the matching row in public.product_variants) to enable it.
 // ------------------------------------------------------------------
-export type ProductWeightKey = "150g" | "250g" | "500g" | "1000g";
+export type ProductWeightKey = "125g" | "250g" | "500g" | "1000g";
 
 export interface WeightOption {
   key: ProductWeightKey;
@@ -14,10 +14,10 @@ export interface WeightOption {
   weightAr: string;
 }
 
-export const MIN_PACKAGE_GRAMS = 150;
+export const MIN_PACKAGE_GRAMS = 125;
 
 export const WEIGHT_OPTIONS: WeightOption[] = [
-  { key: "150g", grams: 150, label: "150g", weightAr: "150 جرام" },
+  { key: "125g", grams: 125, label: "125g", weightAr: "125 جرام" },
   { key: "250g", grams: 250, label: "250g", weightAr: "ربع كيلو (250g)" },
   { key: "500g", grams: 500, label: "500g", weightAr: "نصف كيلو (500g)" },
   { key: "1000g", grams: 1000, label: "1kg", weightAr: "كيلو كامل (1kg)" },
@@ -126,7 +126,7 @@ export const PRODUCTS: Product[] = [
     badgeLabel: "توقيع الدكتور",
     roastLevel: "تحميص خاص متقن",
     tasteNotes: ["كافيين عالٍ", "أرابيكا جيدة", "حموضة معتدلة"],
-    prices: { "150g": 132, "250g": 220, "500g": 440, "1000g": 880 },
+    prices: { "125g": 110, "250g": 220, "500g": 440, "1000g": 880 },
   },
   {
     id: "blend-caffeine",
@@ -142,7 +142,7 @@ export const PRODUCTS: Product[] = [
     badgeLabel: "الأعلى كافيين",
     roastLevel: "تحميص داكن متوسط",
     tasteNotes: ["كافيين عالٍ", "قوام كثيف", "مرارة واضحة"],
-    prices: { "150g": 96, "250g": 160, "500g": 320, "1000g": 640 },
+    prices: { "125g": 80, "250g": 160, "500g": 320, "1000g": 640 },
   },
   {
     id: "blend-el-kaif-el-mawzoon",
@@ -158,7 +158,7 @@ export const PRODUCTS: Product[] = [
     badgeLabel: "الأكثر توازناً",
     roastLevel: "تحميص متوسط متزن",
     tasteNotes: ["كافيين موزون", "قوام متوسط", "مرارة متوسطة"],
-    prices: { "150g": 108, "250g": 180, "500g": 360, "1000g": 720 },
+    prices: { "125g": 90, "250g": 180, "500g": 360, "1000g": 720 },
   },
   {
     id: "blend-kaif-el-nokhba",
@@ -174,7 +174,7 @@ export const PRODUCTS: Product[] = [
     badgeLabel: "VIP",
     roastLevel: "تحميص أرابيكا فاخر",
     tasteNotes: ["أرابيكا عالية", "حموضة واضحة", "قوام أخف"],
-    prices: { "150g": 144, "250g": 240, "500g": 480, "1000g": 960 },
+    prices: { "125g": 120, "250g": 240, "500g": 480, "1000g": 960 },
   },
 ];
 
@@ -190,7 +190,7 @@ export function formatPrice(amount: number): string {
 
 /**
  * Returns only the weight variants configured for this specific product,
- * strictly enforcing the minimum 150g package rule.
+ * strictly enforcing the minimum 125g package rule.
  */
 export function getAvailableWeights(product: Product): WeightOption[] {
   return WEIGHT_OPTIONS.filter((opt) => {
@@ -201,7 +201,7 @@ export function getAvailableWeights(product: Product): WeightOption[] {
 }
 
 /**
- * Returns the smallest available weight for a product (150g when configured).
+ * Returns the smallest available weight for a product (125g when configured).
  */
 export function getDefaultWeight(product: Product): ProductWeightKey {
   const available = getAvailableWeights(product);

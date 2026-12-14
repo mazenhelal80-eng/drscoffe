@@ -296,7 +296,7 @@ export default function CheckoutPage() {
                 سلة المشتريات فارغة
               </h2>
               <p className="text-xs sm:text-sm text-palette-roasted-brown leading-relaxed">
-                أضف أصناف القهوة المفضلة لديك أولاً (بدءاً من 150 جرام) قبل الانتقال لإتمام الطلب.
+                أضف أصناف القهوة المفضلة لديك أولاً (بدءاً من 125 جرام) قبل الانتقال لإتمام الطلب.
               </p>
             </div>
             <Link

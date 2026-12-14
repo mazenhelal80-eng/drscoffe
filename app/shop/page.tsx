@@ -10,14 +10,14 @@ export const instant = false;
 export const metadata: Metadata = {
   title: "متجر البن — حبوب وتوليفات قهوة طازجة في مدينة السادات",
   description:
-    "تصفح متجر بن Doctor's Coffee (دكتورز كوفي) في تروفال مول، مدينة السادات. حبوب أرابيكا نقية وتوليفات إسبريسو وتركي بأوزان من 150g حتى 1kg وطحن مخصص عند الطلب.",
+    "تصفح متجر بن Doctor's Coffee (دكتورز كوفي) في تروفال مول، مدينة السادات. توليفات بن الدوك بأوزان من 125g حتى 1kg وطحن مخصص عند الطلب.",
   alternates: {
     canonical: "/shop",
   },
   openGraph: {
     title: "متجر البن — حبوب وتوليفات قهوة طازجة | Doctor's Coffee",
     description:
-      "حبوب أرابيكا وتوليفات قهوة محمّصة طازجة بأوزان تبدأ من 150g من Doctor's Coffee في مدينة السادات.",
+      "توليفات بن الدوك المحمّصة طازجة بأوزان تبدأ من 125g من Doctor's Coffee في مدينة السادات.",
     url: "/shop",
     locale: "ar_EG",
     type: "website",

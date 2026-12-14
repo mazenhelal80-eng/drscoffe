@@ -92,7 +92,7 @@ const PRODUCT_TYPES = [
 ];
 
 const COFFEE_WEIGHT_TEMPLATES = [
-  { key: "150g", label_ar: "150 جرام", label_en: "150g", grams: 150, order: 0 },
+  { key: "125g", label_ar: "125 جرام", label_en: "125g", grams: 125, order: 0 },
   { key: "250g", label_ar: "ربع كيلو (250g)", label_en: "250g", grams: 250, order: 1 },
   { key: "500g", label_ar: "نصف كيلو (500g)", label_en: "500g", grams: 500, order: 2 },
   { key: "1000g", label_ar: "كيلو كامل (1kg)", label_en: "1kg", grams: 1000, order: 3 },
