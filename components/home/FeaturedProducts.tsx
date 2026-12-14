@@ -32,7 +32,7 @@ export default function FeaturedProducts({ products, totalCount }: FeaturedProdu
             id="featured-products-title"
             className="text-2xl sm:text-3xl md:text-4xl font-bold text-palette-dark-espresso tracking-tight mb-3"
           >
-            تذوق أصالة DR&apos;s Coffee في كل رشفة
+            توليفات بن الدوك
           </h2>
 
           <p className="text-sm sm:text-base text-palette-roasted-brown leading-relaxed">
@@ -52,7 +52,7 @@ export default function FeaturedProducts({ products, totalCount }: FeaturedProdu
             prefetch={false}
             className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-xl bg-palette-coffee-brown text-palette-soft-cream font-semibold text-sm shadow-warm-xs hover:bg-palette-warm-caramel hover:shadow-warm-sm transition-all duration-200"
           >
-            <span>استكشف جميع أصناف الكتالوج ({totalCount} أصناف)</span>
+            <span>استكشف قسم توليفات بن الدوك ({totalCount} توليفات)</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M19 12H5M12 19l-7-7 7-7" />
             </svg>

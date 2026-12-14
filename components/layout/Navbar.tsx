@@ -47,6 +47,11 @@ export function Navbar() {
           <div className="flex items-center shrink-0">
             <Link
               href="/"
+              onClick={() => {
+                if (pathname === "/") {
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }
+              }}
               className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B99A79] rounded-md group"
               aria-label="DR's Coffee — الصفحة الرئيسية"
             >
@@ -80,6 +85,11 @@ export function Navbar() {
                   key={item.href}
                   href={item.href}
                   prefetch={item.href === "/" ? undefined : false}
+                  onClick={() => {
+                    if (item.href === "/" && pathname === "/") {
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }
+                  }}
                   className={`group relative py-2 text-sm xl:text-base transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B99A79] rounded-sm ${
                     isActive
                       ? "text-[#D8C1A7] font-semibold"

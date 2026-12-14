@@ -6,7 +6,7 @@ export interface NavItem {
 
 export const MAIN_NAV_ITEMS: NavItem[] = [
   { label: "الرئيسية", href: "/" },
-  { label: "متجر البن", href: "/shop" },
+  { label: "توليفات بن الدوك", href: "/shop" },
   { label: "المشروبات", href: "/drinks" },
   { label: "من نحن", href: "/about" },
   { label: "الجملة", href: "/wholesale" },
@@ -15,11 +15,11 @@ export const MAIN_NAV_ITEMS: NavItem[] = [
 ];
 
 export const COFFEE_CATEGORIES: NavItem[] = [
-  { label: "بن برازيلي سانتوس", href: "/shop" },
-  { label: "بن كولومبي سوبريمو", href: "/shop" },
-  { label: "بن إثيوبي يرغاتشيف", href: "/shop" },
-  { label: "خلطة DR's الخاصة", href: "/shop" },
-  { label: "إسبريسو ومشروبات القهوة المثلجة", href: "/shop" },
+  { label: "توليفة كيف الدكتور", href: "/shop/blend-kaif-el-doctor" },
+  { label: "توليفة الكافيين", href: "/shop/blend-caffeine" },
+  { label: "توليفة الكيف الموزون", href: "/shop/blend-el-kaif-el-mawzoon" },
+  { label: "توليفة كيف النخبة", href: "/shop/blend-kaif-el-nokhba" },
+  { label: "قائمة المشروبات", href: "/drinks" },
 ];
 
 export const BRAND_INFO = {

@@ -75,8 +75,8 @@ export default function DrinkCard({ drink }: DrinkCardProps) {
       className="group flex flex-col justify-between h-full bg-surface-raised rounded-2xl border border-border-default hover:border-palette-warm-caramel/75 shadow-warm-xs hover:shadow-warm-md transition-all duration-300 overflow-hidden"
     >
       <div>
-        {/* Drink Image */}
-        <div className="relative aspect-[4/3] bg-palette-warm-cream/40 overflow-hidden">
+        {/* Drink Image (1:1 square) */}
+        <div className="relative aspect-square bg-palette-warm-cream/40 overflow-hidden">
           <Link href={`/shop/${drink.slug}`} className="block w-full h-full">
             <Image
               src={drink.image_url}
@@ -111,9 +111,12 @@ export default function DrinkCard({ drink }: DrinkCardProps) {
                 {drink.name_ar}
               </h3>
             </Link>
-            <p className="font-editorial text-xs text-palette-roasted-brown/80" dir="ltr">
-              {drink.name_en}
-            </p>
+            {drink.name_en &&
+              drink.name_en.trim().toLowerCase() !== drink.name_ar.trim().toLowerCase() && (
+                <p className="font-editorial text-xs text-palette-roasted-brown/80" dir="ltr">
+                  {drink.name_en}
+                </p>
+              )}
           </div>
 
           <p className="text-xs text-palette-roasted-brown leading-relaxed line-clamp-2">
@@ -149,8 +152,8 @@ export default function DrinkCard({ drink }: DrinkCardProps) {
             </div>
           )}
 
-          {/* Size Variants */}
-          {drink.variants.length > 0 && (
+          {/* Size Variants (only shown when multiple sizes exist) */}
+          {drink.variants.length > 1 && (
             <div className="space-y-1">
               <span className="text-[11px] font-bold text-palette-dark-espresso block">
                 الحجم:
@@ -216,7 +219,7 @@ export default function DrinkCard({ drink }: DrinkCardProps) {
       <div className="p-4 sm:p-5 pt-3 border-t border-border-subtle bg-bg-primary/50 flex items-center justify-between gap-2">
         <div>
           <span className="text-[10px] text-palette-roasted-brown block font-medium">
-            السعر ({activeVariant.label_ar}):
+            {drink.variants.length > 1 ? `السعر (${activeVariant.label_ar}):` : "السعر:"}
           </span>
           <div className="flex items-baseline gap-1.5">
             <span className="text-base sm:text-lg font-black text-palette-coffee-brown">

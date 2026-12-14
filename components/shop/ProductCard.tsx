@@ -65,8 +65,8 @@ export default function ProductCard({ product }: ProductCardProps) {
         className="group flex flex-col justify-between h-full bg-surface-raised rounded-2xl border border-border-default hover:border-palette-warm-caramel/75 shadow-warm-xs hover:shadow-warm-md transition-all duration-300 overflow-hidden"
       >
         <div>
-          {/* Primary Visual: Image + Badges + Quick View */}
-          <div className="relative aspect-[4/3] bg-palette-warm-cream/40 overflow-hidden">
+          {/* Primary Visual: Image (1:1 square) + Badges + Quick View */}
+          <div className="relative aspect-square bg-palette-warm-cream/40 overflow-hidden">
             <Link
               href={productDetailUrl}
               className="block w-full h-full cursor-pointer"

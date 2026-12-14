@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import AdminShell from "@/components/admin/AdminShell";
 import { formatPrice } from "@/lib/data/products";
 import { isDrinkProductType } from "@/types/commerce";
@@ -16,11 +17,19 @@ interface AddonRow {
   display_order: number;
 }
 
+interface DrinkCategoryRow {
+  id: string;
+  name_ar: string;
+  type: string;
+}
+
 interface DrinkProductRow {
   id: string;
   slug: string;
+  category_id: string;
   name_ar: string;
   name_en: string;
+  image_url: string;
   product_type: string;
   is_published: boolean;
   is_active: boolean;
@@ -31,8 +40,13 @@ interface DrinkProductRow {
 export default function AdminDrinksPage() {
   const [addons, setAddons] = useState<AddonRow[]>([]);
   const [drinks, setDrinks] = useState<DrinkProductRow[]>([]);
+  const [categories, setCategories] = useState<DrinkCategoryRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+
+  // Filters
+  const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
 
   // Add-on creation form
   const [nameAr, setNameAr] = useState("");
@@ -51,7 +65,9 @@ export default function AdminDrinksPage() {
       const [aData, pData] = await Promise.all([aRes.json(), pRes.json()]);
       setAddons(aData.addons || []);
       const allProds = (pData.products || []) as DrinkProductRow[];
+      const allCats = (pData.categories || []) as DrinkCategoryRow[];
       setDrinks(allProds.filter((p) => isDrinkProductType(p.product_type)));
+      setCategories(allCats.filter((c) => isDrinkProductType(c.type)));
     } catch {
       setNotice({ type: "err", text: "فشل تحميل بيانات المشروبات والإضافات." });
     } finally {
@@ -62,6 +78,51 @@ export default function AdminDrinksPage() {
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  const catMap = useMemo(() => new Map(categories.map((c) => [c.id, c.name_ar])), [categories]);
+
+  const filteredDrinks = useMemo(() => {
+    return drinks.filter((d) => {
+      if (categoryFilter !== "all" && d.category_id !== categoryFilter) return false;
+      if (search.trim()) {
+        const q = search.trim().toLowerCase();
+        return (
+          d.name_ar.toLowerCase().includes(q) ||
+          d.name_en.toLowerCase().includes(q) ||
+          (catMap.get(d.category_id) || "").toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [drinks, categoryFilter, search, catMap]);
+
+  const toggleDrinkPublished = async (drink: DrinkProductRow) => {
+    const res = await fetch("/api/admin/products", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        type: "toggle_product",
+        productId: drink.id,
+        field: "is_published",
+        value: !drink.is_published,
+      }),
+    });
+    if (res.ok) {
+      setNotice({ type: "ok", text: `تم تحديث حالة «${drink.name_ar}» بنجاح.` });
+      await loadData();
+    }
+  };
+
+  const deleteDrink = async (drink: DrinkProductRow) => {
+    if (!confirm(`هل تريد حذف المشروب «${drink.name_ar}» نهائياً؟`)) return;
+    const res = await fetch(`/api/admin/products?id=${encodeURIComponent(drink.id)}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      setNotice({ type: "ok", text: `تم حذف «${drink.name_ar}» بنجاح.` });
+      await loadData();
+    }
+  };
 
   const handleCreateAddon = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -112,7 +173,7 @@ export default function AdminDrinksPage() {
   return (
     <AdminShell
       title="قائمة المشروبات والإضافات"
-      subtitle="إدارة مشروبات البار (الساخنة والباردة) والإضافات الاختيارية مثل شوت إسبريسو أو سيروب أو حليب إضافي."
+      subtitle="تحكم كامل في جميع أقسام المشروبات والأسعار والصور وحالة النشر والإضافات الاختيارية."
       actions={
         <>
           <Link
@@ -145,62 +206,116 @@ export default function AdminDrinksPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Drinks List (7 cols) */}
         <div className="lg:col-span-7 space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-bold text-palette-dark-espresso">
-              المشروبات المسجلة ({drinks.length})
+              المشروبات المسجلة ({filteredDrinks.length} / {drinks.length})
             </h2>
             <Link href="/admin/categories" className="text-xs font-semibold text-palette-coffee-brown hover:underline">
-              إدارة تصنيفات المشروبات ←
+              إدارة أقسام المشروبات ({categories.length}) ←
             </Link>
+          </div>
+
+          {/* Search & Category Filter */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="ابحث بالاسم..."
+              className="w-full px-3.5 py-2 rounded-xl border border-border-default bg-surface-raised text-xs"
+            />
+            <select
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              className="w-full px-3.5 py-2 rounded-xl border border-border-default bg-surface-raised text-xs"
+            >
+              <option value="all">كل أقسام المشروبات ({categories.length})</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name_ar}
+                </option>
+              ))}
+            </select>
           </div>
 
           {loading ? (
             <div className="p-8 text-center text-xs text-palette-roasted-brown">جاري التحميل...</div>
-          ) : drinks.length === 0 ? (
+          ) : filteredDrinks.length === 0 ? (
             <div className="p-8 rounded-2xl bg-surface-raised border border-border-default text-center space-y-3">
-              <p className="text-sm font-bold text-palette-dark-espresso">لم تتم إضافة مشروبات بعد</p>
-              <p className="text-xs text-palette-roasted-brown">
-                أنشئ تصنيفاً للمشروبات أولاً من قسم التصنيفات ثم أضف مشروباتك بأحجامها وأسعارها.
+              <p className="text-sm font-bold text-palette-dark-espresso">
+                {drinks.length === 0 ? "لم تتم إضافة مشروبات بعد" : "لا توجد مشروبات مطابقة للفلتر"}
               </p>
               <Link
                 href="/admin/products?newType=drinks"
                 className="inline-block px-4 py-2 rounded-xl bg-palette-coffee-brown text-palette-soft-cream text-xs font-bold"
               >
-                + إنشاء أول مشروب
+                + إضافة مشروب جديد
               </Link>
             </div>
           ) : (
-            <div className="space-y-3">
-              {drinks.map((drink) => (
+            <div className="space-y-2.5">
+              {filteredDrinks.map((drink) => (
                 <div
                   key={drink.id}
-                  className="p-4 rounded-2xl bg-surface-raised border border-border-default flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="p-3.5 rounded-2xl bg-surface-raised border border-border-default flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-bold text-palette-dark-espresso">{drink.name_ar}</h3>
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                          drink.is_published && drink.is_active !== false
-                            ? "bg-emerald-100 text-emerald-800"
-                            : "bg-gray-200 text-gray-700"
-                        }`}
-                      >
-                        {drink.is_published ? "منشور" : "مسودة"}
-                      </span>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-palette-warm-cream/50 shrink-0 border border-border-subtle">
+                      <Image
+                        src={drink.image_url}
+                        alt={drink.name_ar}
+                        fill
+                        sizes="48px"
+                        className="object-cover"
+                      />
                     </div>
-                    <p className="text-xs text-palette-roasted-brown mt-0.5">
-                      {(drink.product_variants || [])
-                        .map((v) => `${v.label_ar}: ${formatPrice(Number(v.price))}`)
-                        .join(" • ")}
-                    </p>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <h3 className="text-sm font-bold text-palette-dark-espresso truncate">
+                          {drink.name_ar}
+                        </h3>
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-palette-warm-cream text-palette-coffee-brown">
+                          {catMap.get(drink.category_id) || "مشروب"}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            drink.is_published && drink.is_active !== false
+                              ? "bg-emerald-100 text-emerald-800"
+                              : "bg-gray-200 text-gray-700"
+                          }`}
+                        >
+                          {drink.is_published ? "منشور" : "مسودة"}
+                        </span>
+                      </div>
+                      <p className="text-xs text-palette-roasted-brown mt-0.5">
+                        {(drink.product_variants || [])
+                          .map((v) => formatPrice(Number(v.price)))
+                          .join(" • ")}
+                      </p>
+                    </div>
                   </div>
-                  <Link
-                    href="/admin/products"
-                    className="px-3 py-1.5 rounded-lg bg-palette-warm-cream text-palette-dark-espresso text-xs font-bold shrink-0 text-center"
-                  >
-                    تعديل من المنتجات
-                  </Link>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <Link
+                      href={`/admin/products?edit=${encodeURIComponent(drink.id)}`}
+                      className="px-3 py-1.5 rounded-lg bg-palette-coffee-brown hover:bg-palette-warm-caramel text-palette-soft-cream text-xs font-bold transition-colors"
+                    >
+                      تعديل
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => toggleDrinkPublished(drink)}
+                      className="px-2.5 py-1.5 rounded-lg bg-palette-warm-cream text-palette-dark-espresso text-xs font-bold cursor-pointer"
+                    >
+                      {drink.is_published ? "إخفاء" : "نشر"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteDrink(drink)}
+                      className="px-2.5 py-1.5 rounded-lg text-red-700 hover:bg-red-50 text-xs font-bold cursor-pointer"
+                    >
+                      حذف
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

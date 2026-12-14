@@ -13,9 +13,20 @@ export default function HeroSection() {
     null
   );
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
+  const [videoReady, setVideoReady] = useState<boolean>(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
+    // Always open the home page at the Hero section (top of page)
+    if (typeof window !== "undefined") {
+      if ("scrollRestoration" in window.history) {
+        window.history.scrollRestoration = "manual";
+      }
+      if (!window.location.hash || window.location.hash === "#hero") {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      }
+    }
+
     const desktopMq = window.matchMedia("(min-width: 768px)");
     const motionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -41,11 +52,13 @@ export default function HeroSection() {
       ? MOBILE_VIDEO_SRC
       : null;
 
-  // Ensure smooth reload & autoplay when switching video sources on live viewport resize
+  // Start playback immediately once mounted without redundant reload
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !activeVideoSrc || reducedMotion) return;
-    video.load();
+    if (video.readyState >= 2) {
+      setVideoReady(true);
+    }
     const playPromise = video.play();
     if (playPromise && typeof playPromise.catch === "function") {
       playPromise.catch(() => {
@@ -67,12 +80,17 @@ export default function HeroSection() {
             ref={videoRef}
             key={activeVideoSrc}
             src={activeVideoSrc}
-            className="w-full h-full object-cover object-center md:object-[62%_65%] scale-[1.01]"
+            className={`w-full h-full object-cover object-center md:object-[62%_65%] scale-[1.01] transition-opacity duration-500 ${
+              videoReady ? "opacity-100" : "opacity-0"
+            }`}
             autoPlay
             muted
             loop
             playsInline
-            preload="metadata"
+            disablePictureInPicture
+            preload="auto"
+            onLoadedData={() => setVideoReady(true)}
+            onCanPlay={() => setVideoReady(true)}
             aria-hidden="true"
           />
         ) : (
@@ -172,7 +190,7 @@ export default function HeroSection() {
               data-testid="hero-primary-cta"
               className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-[#A87545] hover:bg-[#765333] active:scale-[0.98] text-[#FAF6F0] font-bold text-sm lg:text-base shadow-[0_10px_28px_rgba(15,8,4,0.45)] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8C1A7]"
             >
-              <span>تسوق أصناف القهوة</span>
+              <span>توليفات بن الدوك</span>
               <svg
                 width="18"
                 height="18"
@@ -188,13 +206,13 @@ export default function HeroSection() {
               </svg>
             </Link>
 
-            <a
-              href="#featured-products"
+            <Link
+              href="/drinks"
               data-testid="hero-secondary-cta"
               className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-[#D8C1A7]/70 hover:border-[#FAF6F0] bg-[#2D1D13]/35 hover:bg-[#FAF6F0] text-[#FAF6F0] hover:text-[#2D1D13] font-semibold text-sm lg:text-base transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8C1A7]"
             >
-              <span>الأصناف المميزة</span>
-            </a>
+              <span>قائمة المشروبات</span>
+            </Link>
           </div>
 
           {/* Subtle Editorial Trust & Quick Links Footer */}
@@ -259,7 +277,7 @@ export default function HeroSection() {
             data-testid="hero-mobile-primary-cta"
             className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#A87545] hover:bg-[#765333] active:scale-[0.98] text-[#FAF6F0] font-bold text-sm shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-all"
           >
-            <span>تسوق أصناف القهوة</span>
+            <span>توليفات بن الدوك</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
               <path d="M19 12H5M12 19l-7-7 7-7" />
             </svg>

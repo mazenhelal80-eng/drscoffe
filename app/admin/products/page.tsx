@@ -83,8 +83,10 @@ interface AdminCategoryOption {
 }
 
 const PRODUCT_TYPES = [
-  { value: "beans", label: "حبوب قهوة / بن معبأ" },
-  { value: "drinks", label: "مشروبات جاهزة (ساخن / بارد)" },
+  { value: "beans", label: "توليفات بن الدوك (حبوب / بن معبأ)" },
+  { value: "drinks", label: "مشروبات (إسبريسو وابتكارات)" },
+  { value: "hot_drinks", label: "مشروبات ساخنة" },
+  { value: "cold_drinks", label: "مشروبات باردة ومثلجة" },
   { value: "addons", label: "إضافات وملحقات" },
   { value: "accessories", label: "أدوات تحضير" },
 ];
@@ -123,9 +125,9 @@ function buildCoffeeVariants(pricePerKg: number): AdminVariant[] {
 function buildDrinkVariants(): AdminVariant[] {
   return [
     {
-      variant_key: "small",
-      label_ar: "صغير (Small)",
-      label_en: "Small",
+      variant_key: "standard",
+      label_ar: "حجم قياسي",
+      label_en: "Standard",
       weight_grams: null,
       price: 0,
       isManualOverride: true,
@@ -135,34 +137,6 @@ function buildDrinkVariants(): AdminVariant[] {
       variant_type: "size",
       is_available: true,
       display_order: 0,
-    },
-    {
-      variant_key: "medium",
-      label_ar: "وسط (Medium)",
-      label_en: "Medium",
-      weight_grams: null,
-      price: 0,
-      isManualOverride: true,
-      sku: "",
-      stock_quantity: "",
-      track_inventory: false,
-      variant_type: "size",
-      is_available: true,
-      display_order: 1,
-    },
-    {
-      variant_key: "large",
-      label_ar: "كبير (Large)",
-      label_en: "Large",
-      weight_grams: null,
-      price: 0,
-      isManualOverride: true,
-      sku: "",
-      stock_quantity: "",
-      track_inventory: false,
-      variant_type: "size",
-      is_available: true,
-      display_order: 2,
     },
   ];
 }
@@ -325,13 +299,17 @@ function AdminProductsManager() {
   // Cleanly strip modal-opening query params while preserving all unrelated params
   const clearModalUrlParams = useCallback(() => {
     const hasModalParams =
-      searchParams.has("new") || searchParams.has("newType") || searchParams.has("type");
+      searchParams.has("new") ||
+      searchParams.has("newType") ||
+      searchParams.has("type") ||
+      searchParams.has("edit");
     if (!hasModalParams) return;
 
     const next = new URLSearchParams(searchParams.toString());
     next.delete("new");
     next.delete("newType");
     next.delete("type");
+    next.delete("edit");
     const qs = next.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }, [pathname, router, searchParams]);
@@ -445,6 +423,30 @@ function AdminProductsManager() {
     if (hasNew) return typeParam || "beans";
     return null;
   }, [searchParams]);
+
+  // Sync URL ?category= and ?edit= params for direct deep-linking from Admin Categories & Drinks
+  const urlCategoryParam = searchParams.get("category");
+  const urlEditParam = searchParams.get("edit");
+  const openedEditViaUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (urlCategoryParam && categories.some((c) => c.id === urlCategoryParam)) {
+      setCategoryFilter(urlCategoryParam);
+    }
+  }, [urlCategoryParam, categories]);
+
+  useEffect(() => {
+    if (!urlEditParam) {
+      openedEditViaUrlRef.current = null;
+      return;
+    }
+    if (products.length === 0 || openedEditViaUrlRef.current === urlEditParam) return;
+    const match = products.find((p) => p.id === urlEditParam);
+    if (match) {
+      openedEditViaUrlRef.current = urlEditParam;
+      openEditProduct(match);
+    }
+  }, [urlEditParam, products]);
 
   useEffect(() => {
     if (!urlNewTrigger) {

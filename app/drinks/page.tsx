@@ -10,7 +10,7 @@ export const instant = false;
 export const metadata: Metadata = {
   title: "قائمة المشروبات الساخنة والمثلجة في مدينة السادات",
   description:
-    "تصفح قائمة المشروبات الساخنة والمثلجة في Doctor's Coffee (دكتورز كوفي) بتروفال مول، مدينة السادات مع تخصيص الحجم والإضافات والطلب المباشر.",
+    "تصفح قائمة المشروبات الساخنة والمثلجة في Doctor's Coffee (دكتورز كوفي) بتروفال مول، مدينة السادات مع تخصيص الإضافات والطلب المباشر.",
   alternates: {
     canonical: "/drinks",
   },
@@ -24,10 +24,19 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function DrinksPage() {
-  const catalog = await getPublicCatalog();
+export default async function DrinksPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string }>;
+}) {
+  const [catalog, resolvedParams] = await Promise.all([getPublicCatalog(), searchParams]);
+  // Strictly Drinks section: 15 drink categories and 91 drinks (Blends live in /shop)
   const drinkCategories = catalog.categories.filter((c) => isDrinkProductType(c.type));
   const drinks = catalog.products.filter((p) => isDrinkProductType(p.product_type));
+  const initialCategory =
+    resolvedParams.category && drinkCategories.some((c) => c.slug === resolvedParams.category)
+      ? resolvedParams.category
+      : "all";
 
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "الرئيسية", path: "/" },
@@ -37,7 +46,11 @@ export default async function DrinksPage() {
   return (
     <>
       <JsonLd data={breadcrumbJsonLd} />
-      <DrinksMenuView categories={drinkCategories} drinks={drinks} />
+      <DrinksMenuView
+        categories={drinkCategories}
+        drinks={drinks}
+        initialCategory={initialCategory}
+      />
     </>
   );
 }

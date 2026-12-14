@@ -4,8 +4,8 @@
 // NEVER caches /admin, /api, /checkout, /cart, or non-GET requests.
 // ==============================================================================
 
-const STATIC_CACHE = "drs-coffee-static-v1";
-const IMAGE_CACHE = "drs-coffee-images-v1";
+const STATIC_CACHE = "drs-coffee-static-v2";
+const IMAGE_CACHE = "drs-coffee-images-v2";
 const ALLOWED_CACHES = [STATIC_CACHE, IMAGE_CACHE];
 
 const PRECACHE_URLS = [
@@ -64,6 +64,13 @@ self.addEventListener("fetch", (event) => {
 
   // Only handle same-origin requests
   if (url.origin !== self.location.origin) return;
+
+  // Never intercept dev-server bundles on localhost (unhashed Turbopack chunks cause hydration mismatches)
+  const isLocalhost =
+    url.hostname === "localhost" ||
+    url.hostname === "127.0.0.1" ||
+    url.hostname === "::1";
+  if (isLocalhost && url.pathname.startsWith("/_next/")) return;
 
   // Never cache private admin pages, APIs, live pricing, cart, or checkout
   if (isExcludedPath(url.pathname)) return;

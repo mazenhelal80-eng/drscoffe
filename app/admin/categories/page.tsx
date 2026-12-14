@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
 import AdminShell from "@/components/admin/AdminShell";
 
 interface AdminCategory {
@@ -240,10 +241,16 @@ export default function AdminCategoriesPage() {
               </div>
 
               <div className="flex items-center gap-2 pt-3 border-t border-border-subtle">
+                <Link
+                  href={`/admin/products?category=${encodeURIComponent(cat.id)}`}
+                  className="flex-1 py-2 px-3 rounded-xl bg-palette-coffee-brown hover:bg-palette-warm-caramel text-palette-soft-cream text-xs font-bold text-center transition-colors"
+                >
+                  عرض الأصناف ({cat.product_count ?? 0})
+                </Link>
                 <button
                   type="button"
                   onClick={() => openEditForm(cat)}
-                  className="flex-1 py-2 px-3 rounded-xl bg-palette-warm-cream hover:bg-palette-coffee-brown text-palette-dark-espresso hover:text-palette-soft-cream text-xs font-bold transition-colors cursor-pointer"
+                  className="py-2 px-3 rounded-xl bg-palette-warm-cream hover:bg-palette-coffee-brown text-palette-dark-espresso hover:text-palette-soft-cream text-xs font-bold transition-colors cursor-pointer"
                 >
                   تعديل
                 </button>

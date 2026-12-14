@@ -100,6 +100,8 @@ export default async function AdminDashboardPage() {
 
   let stats = {
     products: 0,
+    blends: 0,
+    drinks: 0,
     categories: 0,
     discounts: 0,
     orders: 0,
@@ -107,14 +109,18 @@ export default async function AdminDashboardPage() {
 
   try {
     const db = getAdminClient();
-    const [pRes, cRes, dRes, oRes] = await Promise.all([
+    const [pRes, bRes, drRes, cRes, dRes, oRes] = await Promise.all([
       db.from("products").select("id", { count: "exact", head: true }),
+      db.from("products").select("id", { count: "exact", head: true }).in("product_type", ["beans", "coffee"]),
+      db.from("products").select("id", { count: "exact", head: true }).in("product_type", ["drinks", "hot_drinks", "cold_drinks"]),
       db.from("categories").select("id", { count: "exact", head: true }),
       db.from("discounts").select("id", { count: "exact", head: true }).eq("is_active", true),
       db.from("orders").select("id", { count: "exact", head: true }),
     ]);
     stats = {
       products: pRes.count ?? 0,
+      blends: bRes.count ?? 0,
+      drinks: drRes.count ?? 0,
       categories: cRes.count ?? 0,
       discounts: dRes.count ?? 0,
       orders: oRes.count ?? 0,
@@ -213,8 +219,8 @@ export default async function AdminDashboardPage() {
     {
       href: "/admin/drinks",
       title: "قائمة المشروبات والإضافات",
-      desc: "إدارة المشروبات الساخنة والباردة والأحجام (Small / Medium / Large) والإضافات الاختيارية.",
-      badge: "بار المشروبات",
+      desc: "تحكم كامل في جميع المشروبات الساخنة والباردة والأقسام والأسعار والإضافات الاختيارية.",
+      badge: `${stats.drinks} مشروب`,
       icon: (
         <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
           <path d="M18 8h1a4 4 0 0 1 0 8h-1" />
@@ -270,12 +276,20 @@ export default async function AdminDashboardPage() {
       title="لوحة التحكم المركزية"
       subtitle={`مرحباً ${adminUser.email ?? "بالإدارة"} — الصلاحية الحالية: ${roleLabel}`}
       actions={
-        <Link
-          href="/admin/products?new&type=beans"
-          className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#765333] hover:bg-[#A87545] text-[#FAF6F0] text-sm font-bold shadow-warm-xs transition-colors"
-        >
-          <span>+ إضافة منتج جديد</span>
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/admin/products?new&type=beans"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#765333] hover:bg-[#A87545] text-[#FAF6F0] text-xs sm:text-sm font-bold shadow-warm-xs transition-colors"
+          >
+            <span>+ إضافة توليفة ({stats.blends})</span>
+          </Link>
+          <Link
+            href="/admin/products?newType=drinks"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2D1D13] hover:bg-[#765333] text-[#FAF6F0] text-xs sm:text-sm font-bold shadow-warm-xs transition-colors"
+          >
+            <span>+ إضافة مشروب ({stats.drinks})</span>
+          </Link>
+        </div>
       }
     >
       {/* 1. Live KPI Statistics Row */}

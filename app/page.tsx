@@ -47,6 +47,14 @@ export default async function HomePage() {
     }))
     .filter((cat) => cat.productCount > 0);
 
+  const drinkCategories = catalog.categories
+    .filter((c) => isDrinkProductType(c.type))
+    .map((cat) => ({
+      ...cat,
+      productCount: catalog.products.filter((p) => p.category_id === cat.id).length,
+    }))
+    .filter((cat) => cat.productCount > 0);
+
   const drinks = catalog.products.filter((p) => isDrinkProductType(p.product_type));
   const featuredDrinks =
     drinks.filter((d) => d.is_featured).length > 0
@@ -60,9 +68,7 @@ export default async function HomePage() {
       <JsonLd data={buildLocalBusinessJsonLd()} />
 
       {/* 1. Hero Section — Always first visible experience */}
-      <div id="hero">
-        <HeroSection />
-      </div>
+      <HeroSection />
 
       {/* 1b. Active Promotions Strip (shown only when real active discounts exist) */}
       {discountedProducts.length > 0 && (
@@ -182,6 +188,21 @@ export default async function HomePage() {
               <span aria-hidden="true">←</span>
             </Link>
           </div>
+
+          {drinkCategories.length > 0 && (
+            <div className="flex flex-wrap gap-2 mb-8">
+              {drinkCategories.map((cat) => (
+                <Link
+                  key={cat.id}
+                  href={`/drinks?category=${encodeURIComponent(cat.slug)}`}
+                  className="px-3.5 py-1.5 rounded-full bg-white border border-[#D8C1A7] hover:border-[#A87545] hover:bg-[#FAF6F0] text-xs font-semibold text-[#2D1D13] transition-colors"
+                >
+                  {cat.name_ar}{" "}
+                  <span className="text-[#A87545] font-bold">({cat.productCount})</span>
+                </Link>
+              ))}
+            </div>
+          )}
 
           {featuredDrinks.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">

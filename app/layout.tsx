@@ -99,6 +99,22 @@ export default function RootLayout({
       dir="rtl"
       className={`${ibmPlexArabic.variable} ${cormorantGaramond.variable} h-full antialiased`}
     >
+      <head>
+        <link
+          rel="preload"
+          as="video"
+          href="/brand/hero-desktop-16x9.mp4"
+          type="video/mp4"
+          media="(min-width: 768px)"
+        />
+        <link
+          rel="preload"
+          as="video"
+          href="/brand/hero-mobile-9x16.mp4"
+          type="video/mp4"
+          media="(max-width: 767px)"
+        />
+      </head>
       <body className="min-h-full flex flex-col font-arabic bg-bg-primary text-text-primary selection:bg-[#F5E8DA] selection:text-[#2D1D13]">
         <CartProvider>
           <Navbar />
