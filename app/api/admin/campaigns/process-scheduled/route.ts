@@ -33,6 +33,10 @@ function hasValidCronSecret(request: Request): boolean {
   return false;
 }
 
+export async function GET(request: Request) {
+  return POST(request);
+}
+
 export async function POST(request: Request) {
   try {
     const isCron = hasValidCronSecret(request);

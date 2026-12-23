@@ -260,7 +260,7 @@ export function WelcomeOfferPrompt() {
               </div>
 
               {/* Body Content */}
-              <div className="px-6 sm:px-7 pb-6 sm:pb-7 -mt-4 text-center space-y-5">
+              <div className="relative z-10 px-6 sm:px-7 pb-6 sm:pb-7 -mt-4 text-center space-y-5">
                 {/* Highlighted 15% Offer Emblem */}
                 <div className="animate-drs-stagger-2 inline-flex flex-col items-center justify-center px-6 py-3 rounded-2xl bg-[#F5E8DA] border-2 border-[#B99A79]/70 shadow-[0_8px_22px_rgba(45,29,19,0.12)]">
                   <span className="text-2xl sm:text-[1.75rem] font-black text-[#765333] tracking-tight leading-none">
