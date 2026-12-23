@@ -27,6 +27,7 @@ export type SegmentKey =
   | "all_registered"
   | "active_push"
   | "without_push"
+  | "revoked_or_expired_push"
   | "new_customers"
   | "returning_customers"
   | "with_orders"
@@ -63,8 +64,13 @@ export const SEGMENT_DEFINITIONS: SegmentDefinition[] = [
   },
   {
     key: "without_push",
-    labelAr: "عملاء بدون إشعارات مفعّلة",
-    descriptionAr: "عملاء مسجلون لا يملكون اشتراك Push نشطاً (للعرض والتخطيط — لا يمكن إرسال Push لهم).",
+    labelAr: "غير المشتركين في Push",
+    descriptionAr: "عملاء مسجلون لا يملكون اشتراك Push نشطاً (لم يفعّلوا الإذن أو انتهى اشتراكهم).",
+  },
+  {
+    key: "revoked_or_expired_push",
+    labelAr: "أوقفوا أو انتهت إشعاراتهم",
+    descriptionAr: "عملاء سبق اشتراكهم لكن أوقفوا الإذن أو انتهت صلاحية اشتراك أجهزتهم.",
   },
   {
     key: "new_customers",
@@ -117,13 +123,13 @@ export const CAMPAIGN_GOALS: Array<{
     key: "new_offer",
     labelAr: "إعلان عرض جديد",
     descriptionAr: "إبلاغ العملاء بعرض أو خصم جديد متاح الآن في المتجر.",
-    recommendedSegments: ["all_registered", "active_push"],
+    recommendedSegments: ["all_registered"],
   },
   {
     key: "returning_customers",
     labelAr: "جذب العملاء العائدين",
     descriptionAr: "مكافأة أو تذكير العملاء الذين اعتادوا الشراء من Doctor's Coffee.",
-    recommendedSegments: ["returning_customers", "active_push"],
+    recommendedSegments: ["returning_customers"],
   },
   {
     key: "offer_reminder",
@@ -135,31 +141,31 @@ export const CAMPAIGN_GOALS: Array<{
     key: "new_product",
     labelAr: "إطلاق منتج جديد",
     descriptionAr: "تقديم توليفة بن أو مشروب جديد لأكثر العملاء تفاعلاً.",
-    recommendedSegments: ["with_orders", "active_push"],
+    recommendedSegments: ["with_orders"],
   },
   {
     key: "increase_visits",
     labelAr: "زيادة الزيارات للمتجر",
     descriptionAr: "تشجيع العملاء على تصفح قائمة البن والمشروبات الطازجة.",
-    recommendedSegments: ["all_registered", "active_push"],
+    recommendedSegments: ["all_registered"],
   },
   {
     key: "reactivate_inactive",
     labelAr: "إعادة تنشيط العملاء غير النشطين",
     descriptionAr: "استعادة العملاء الذين لم يعودوا للمتجر منذ فترة.",
-    recommendedSegments: ["inactive_recent", "active_push"],
+    recommendedSegments: ["inactive_recent"],
   },
   {
     key: "seasonal",
     labelAr: "رسالة موسمية",
     descriptionAr: "تهنئة موسمية أو عرض خاص بمناسبة قريبة.",
-    recommendedSegments: ["all_registered", "active_push"],
+    recommendedSegments: ["all_registered"],
   },
   {
     key: "custom",
     labelAr: "إشعار مخصص",
     descriptionAr: "رسالة مخصصة بالكامل لجمهور تختاره بنفسك.",
-    recommendedSegments: ["active_push"],
+    recommendedSegments: ["all_registered"],
   },
 ];
 
@@ -180,6 +186,8 @@ export const CAMPAIGN_STATUS_META: Record<
 export interface AudiencePreviewResult {
   totalRegisteredCustomers: number;
   totalActivePushCustomers: number;
+  totalWithoutPushCustomers: number;
+  totalRevokedOrExpiredCustomers: number;
   matchedCustomersCount: number;
   eligiblePushCustomersCount: number;
   expectedDevicesCount: number;
@@ -193,5 +201,6 @@ export interface AudiencePreviewResult {
     fullName: string;
     maskedPhone: string;
     activeDevices: number;
+    pushStatus: "active" | "revoked_or_expired" | "not_subscribed";
   }>;
 }

@@ -1,18 +1,27 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { RegistrationForm } from "@/components/growth/RegistrationForm";
 import { useCustomer } from "@/components/growth/CustomerProvider";
 
 export default function RegisterPage() {
   const { recognized, isLoaded, customer, coupon } = useCustomer();
+  const initialCheckDoneRef = useRef(false);
+  const [wasAlreadyRecognized, setWasAlreadyRecognized] = useState(false);
+
+  useEffect(() => {
+    if (isLoaded && !initialCheckDoneRef.current) {
+      initialCheckDoneRef.current = true;
+      setWasAlreadyRecognized(recognized);
+    }
+  }, [isLoaded, recognized]);
 
   return (
     <div className="min-h-screen bg-[#FAF6F0] py-10 sm:py-16 px-4">
       <div className="max-w-lg mx-auto">
         <div className="rounded-3xl bg-white border border-[#D8C1A7] p-6 sm:p-9 shadow-warm-sm space-y-6">
-          {isLoaded && recognized && customer ? (
+          {wasAlreadyRecognized && recognized && customer ? (
             <div className="text-center space-y-4">
               <div className="mx-auto w-14 h-14 rounded-2xl bg-[#F5E8DA] border border-[#D8C1A7] flex items-center justify-center text-2xl">
                 ☕

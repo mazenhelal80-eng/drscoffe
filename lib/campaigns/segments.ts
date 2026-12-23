@@ -20,6 +20,7 @@ const VALID_SEGMENT_KEYS = new Set<SegmentKey>([
   "all_registered",
   "active_push",
   "without_push",
+  "revoked_or_expired_push",
   "new_customers",
   "returning_customers",
   "with_orders",
@@ -30,7 +31,7 @@ const VALID_SEGMENT_KEYS = new Set<SegmentKey>([
 ]);
 
 export function sanitizeSegmentRules(raw: unknown): SegmentRule[] {
-  if (!Array.isArray(raw)) return [{ segment: "active_push" }];
+  if (!Array.isArray(raw)) return [{ segment: "all_registered" }];
   const rules: SegmentRule[] = [];
   const seen = new Set<string>();
   for (const item of raw) {
@@ -47,7 +48,7 @@ export function sanitizeSegmentRules(raw: unknown): SegmentRule[] {
     rules.push(days ? { segment: seg as SegmentKey, days } : { segment: seg as SegmentKey });
     if (rules.length >= 5) break;
   }
-  return rules.length > 0 ? rules : [{ segment: "active_push" }];
+  return rules.length > 0 ? rules : [{ segment: "all_registered" }];
 }
 
 export function sanitizeSegmentLogic(raw: unknown): SegmentLogic {
@@ -203,6 +204,9 @@ export async function evaluateSegmentAudience(params: {
         case "without_push":
           if (!hasActivePush) matched.add(c.id);
           break;
+        case "revoked_or_expired_push":
+          if (!hasActivePush && hasInactiveSubOnly.has(c.id)) matched.add(c.id);
+          break;
         case "new_customers":
           if (regMs >= cutoffMs) matched.add(c.id);
           break;
@@ -256,7 +260,8 @@ export async function evaluateSegmentAudience(params: {
   let noActivePush = 0;
   let revokedOrExpiredPush = 0;
 
-  const sampleCustomers: AudiencePreviewResult["sampleCustomers"] = [];
+  const activeSamples: AudiencePreviewResult["sampleCustomers"] = [];
+  const otherSamples: AudiencePreviewResult["sampleCustomers"] = [];
 
   for (const c of customers) {
     if (!combinedIds.has(c.id)) continue;
@@ -266,24 +271,52 @@ export async function evaluateSegmentAudience(params: {
     if (activeList.length > 0) {
       eligibleCustomerIds.push(c.id);
       for (const sid of activeList) eligibleSubscriptionIds.push(sid);
-      if (sampleCustomers.length < 10) {
-        sampleCustomers.push({
+      if (activeSamples.length < 10) {
+        activeSamples.push({
           id: c.id,
           fullName: c.full_name,
           maskedPhone: maskPhone(c.phone),
           activeDevices: activeList.length,
+          pushStatus: "active",
         });
       }
     } else if (hasInactiveSubOnly.has(c.id)) {
       revokedOrExpiredPush++;
+      if (otherSamples.length < 10) {
+        otherSamples.push({
+          id: c.id,
+          fullName: c.full_name,
+          maskedPhone: maskPhone(c.phone),
+          activeDevices: 0,
+          pushStatus: "revoked_or_expired",
+        });
+      }
     } else {
       noActivePush++;
+      if (otherSamples.length < 10) {
+        otherSamples.push({
+          id: c.id,
+          fullName: c.full_name,
+          maskedPhone: maskPhone(c.phone),
+          activeDevices: 0,
+          pushStatus: "not_subscribed",
+        });
+      }
     }
   }
 
-  const totalActivePushCustomers = customers.filter(
-    (c) => (activeSubsByCustomer.get(c.id)?.length ?? 0) > 0
-  ).length;
+  const sampleCustomers = [...activeSamples, ...otherSamples].slice(0, 10);
+
+  let totalActivePushCustomers = 0;
+  let totalRevokedOrExpiredCustomers = 0;
+  for (const c of customers) {
+    if ((activeSubsByCustomer.get(c.id)?.length ?? 0) > 0) {
+      totalActivePushCustomers++;
+    } else if (hasInactiveSubOnly.has(c.id)) {
+      totalRevokedOrExpiredCustomers++;
+    }
+  }
+  const totalWithoutPushCustomers = Math.max(0, customers.length - totalActivePushCustomers);
 
   return {
     matchedCustomerIds,
@@ -292,6 +325,8 @@ export async function evaluateSegmentAudience(params: {
     preview: {
       totalRegisteredCustomers: customers.length,
       totalActivePushCustomers,
+      totalWithoutPushCustomers,
+      totalRevokedOrExpiredCustomers,
       matchedCustomersCount: matchedCustomerIds.length,
       eligiblePushCustomersCount: eligibleCustomerIds.length,
       expectedDevicesCount: eligibleSubscriptionIds.length,

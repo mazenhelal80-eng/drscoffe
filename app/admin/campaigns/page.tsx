@@ -111,7 +111,7 @@ export default function AdminCampaignsPage() {
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [goal, setGoal] = useState<CampaignGoal>("new_offer");
-  const [selectedSegments, setSelectedSegments] = useState<SegmentKey[]>(["active_push"]);
+  const [selectedSegments, setSelectedSegments] = useState<SegmentKey[]>(["all_registered"]);
   const [segmentLogic, setSegmentLogic] = useState<SegmentLogic>("AND");
   const [audiencePreview, setAudiencePreview] = useState<AudiencePreviewResult | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
@@ -253,7 +253,7 @@ export default function AdminCampaignsPage() {
     setEditingId(null);
     setStep(1);
     setGoal("new_offer");
-    setSelectedSegments(["active_push"]);
+    setSelectedSegments(["all_registered"]);
     setSegmentLogic("AND");
     setName("");
     setTitle("");
@@ -682,9 +682,45 @@ export default function AdminCampaignsPage() {
               {/* STEP 2 — Audience Segmentation */}
               {step === 2 && (
                 <div className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                  {/* Quick Audience Presets (Default: All Registered Customers) */}
+                  <div className="space-y-2">
+                    <p className="text-xs font-bold text-[#594536]">اختيار سريع لجمهور الحملة:</p>
+                    <div className="flex flex-wrap gap-2">
+                      {(
+                        [
+                          { key: "all_registered" as SegmentKey, label: "كل العملاء المسجلين (الافتراضي)" },
+                          { key: "active_push" as SegmentKey, label: "المشتركون في Push فقط" },
+                          { key: "without_push" as SegmentKey, label: "غير المشتركين في Push" },
+                          { key: "revoked_or_expired_push" as SegmentKey, label: "أوقفوا أو انتهت إشعاراتهم" },
+                        ] as const
+                      ).map((preset) => {
+                        const isSelected =
+                          selectedSegments.length === 1 && selectedSegments[0] === preset.key;
+                        return (
+                          <button
+                            key={preset.key}
+                            type="button"
+                            data-testid={`audience-preset-${preset.key}`}
+                            onClick={() => {
+                              setSelectedSegments([preset.key]);
+                              setSegmentLogic("AND");
+                            }}
+                            className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                              isSelected
+                                ? "bg-[#2D1D13] text-[#FAF6F0] border-[#2D1D13]"
+                                : "bg-white text-[#2D1D13] border-[#D8C1A7] hover:bg-[#F5E8DA]"
+                            }`}
+                          >
+                            {preset.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <p className="text-sm font-bold text-[#2D1D13]">
-                      اختر شريحة أو أكثر (حتى 5 شرائح):
+                      أو خصّص الشريحة (حتى 5 شرائح):
                     </p>
                     <div className="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-[#D8C1A7] text-xs">
                       <button
@@ -777,35 +813,91 @@ export default function AdminCampaignsPage() {
                             </Link>
                           </div>
                         ) : null}
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                          <div className="p-3 rounded-xl bg-[#FAF6F0]">
-                            <span className="text-[#594536] block">المطابقون للشروط</span>
-                            <strong className="text-lg text-[#2D1D13]">
+                        <div
+                          data-testid="audience-breakdown-grid"
+                          className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"
+                        >
+                          <div className="p-3 rounded-xl bg-[#FAF6F0] border border-[#D8C1A7]/70">
+                            <span className="text-[#594536] block">إجمالي الجمهور</span>
+                            <strong
+                              data-testid="audience-total-count"
+                              className="text-lg text-[#2D1D13]"
+                            >
                               {audiencePreview.matchedCustomersCount}
                             </strong>
+                            <span className="block text-[10px] text-[#594536]">عميل مسجّل</span>
                           </div>
-                          <div className="p-3 rounded-xl bg-emerald-50">
-                            <span className="text-emerald-800 block">المؤهلون لـ Push</span>
-                            <strong className="text-lg text-emerald-950">
+                          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200/70">
+                            <span className="text-emerald-800 block">قابلون لاستقبال Push</span>
+                            <strong
+                              data-testid="audience-push-eligible-count"
+                              className="text-lg text-emerald-950"
+                            >
                               {audiencePreview.eligiblePushCustomersCount}
                             </strong>
+                            <span className="block text-[10px] text-emerald-800">عميل لديه اشتراك نشط</span>
                           </div>
-                          <div className="p-3 rounded-xl bg-[#F5E8DA]">
-                            <span className="text-[#594536] block">الأجهزة المتوقعة</span>
-                            <strong className="text-lg text-[#2D1D13]">
-                              {audiencePreview.expectedDevicesCount}
-                            </strong>
-                          </div>
-                          <div className="p-3 rounded-xl bg-stone-100">
-                            <span className="text-stone-600 block">المستبعدون</span>
-                            <strong className="text-lg text-stone-800">
+                          <div className="p-3 rounded-xl bg-stone-100 border border-stone-200">
+                            <span className="text-stone-700 block">غير مشتركين في Push</span>
+                            <strong
+                              data-testid="audience-non-subscribers-count"
+                              className="text-lg text-stone-900"
+                            >
                               {audiencePreview.excludedCount}
                             </strong>
+                            <span className="block text-[10px] text-stone-600">لا يصلهم Push حالياً</span>
+                          </div>
+                          <div className="p-3 rounded-xl bg-[#F5E8DA] border border-[#B99A79]/60">
+                            <span className="text-[#594536] block">أجهزة مستهدفة</span>
+                            <strong
+                              data-testid="audience-delivery-targets-count"
+                              className="text-lg text-[#2D1D13]"
+                            >
+                              {audiencePreview.expectedDevicesCount}
+                            </strong>
+                            <span className="block text-[10px] text-[#594536]">اشتراك جهاز صالح</span>
                           </div>
                         </div>
-                        <p className="text-[11px] text-[#594536]">
-                          أسباب الاستبعاد: بدون اشتراك Push ({audiencePreview.exclusionReasons.noActivePush}) • اشتراك ملغى/منتهي ({audiencePreview.exclusionReasons.revokedOrExpiredPush}).
+
+                        <p className="text-[11px] text-[#594536] leading-relaxed">
+                          تفصيل غير المشتركين: لم يفعّلوا الإشعارات ({audiencePreview.exclusionReasons.noActivePush}) • أوقفوا الإذن أو انتهى اشتراكهم ({audiencePreview.exclusionReasons.revokedOrExpiredPush}).
+                          <br />
+                          إرسال إشعارات Push يتطلب تفعيل الإشعارات على جهاز العميل — يتم الإرسال فقط للأجهزة الصالحة دون حذف غير المشتركين من إجمالي الجمهور.
                         </p>
+
+                        {audiencePreview.sampleCustomers.length > 0 && (
+                          <div className="pt-2 border-t border-[#D8C1A7]/60 space-y-1.5">
+                            <p className="text-[11px] font-bold text-[#594536]">
+                              عينة من الجمهور المطابق ({audiencePreview.sampleCustomers.length}):
+                            </p>
+                            <div className="flex flex-wrap gap-1.5">
+                              {audiencePreview.sampleCustomers.map((c) => (
+                                <span
+                                  key={c.id}
+                                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] border ${
+                                    c.pushStatus === "active"
+                                      ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+                                      : c.pushStatus === "revoked_or_expired"
+                                      ? "bg-amber-50 border-amber-200 text-amber-900"
+                                      : "bg-[#FAF6F0] border-[#D8C1A7] text-[#594536]"
+                                  }`}
+                                >
+                                  <strong className="font-semibold">{c.fullName}</strong>
+                                  <span dir="ltr" className="font-mono text-[10px] opacity-80">
+                                    {c.maskedPhone}
+                                  </span>
+                                  <span>
+                                    {c.pushStatus === "active"
+                                      ? `• ${c.activeDevices} جهاز`
+                                      : c.pushStatus === "revoked_or_expired"
+                                      ? "• موقوف/منتهي"
+                                      : "• غير مشترك"}
+                                  </span>
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                       </>
                     )}
                   </div>

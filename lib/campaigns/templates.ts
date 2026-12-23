@@ -27,7 +27,7 @@ export const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
     body: "جرّب أحدث تحميصة طازجة من Doctor's Coffee اليوم واطلبها مباشرة لحد باب البيت.",
     targetUrl: "/shop",
     ctaLabel: "اكتشف التوليفة الجديدة",
-    recommendedSegments: ["with_orders", "active_push"],
+    recommendedSegments: ["with_orders"],
   },
   {
     id: "tpl-welcome-reminder",
@@ -47,7 +47,7 @@ export const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
     body: "رجعنا بتحميصات طازجة ونكهات جديدة في Doctor's Coffee. شوف الجديد في المتجر دلوقتي.",
     targetUrl: "/drinks",
     ctaLabel: "شوف القائمة الآن",
-    recommendedSegments: ["inactive_recent", "active_push"],
+    recommendedSegments: ["inactive_recent"],
   },
   {
     id: "tpl-new-offer",
@@ -57,7 +57,7 @@ export const CAMPAIGN_TEMPLATES: CampaignTemplate[] = [
     body: "عروضنا الجديدة متاحة الآن لفترة محدودة — اطلب قهوتك المفضلة بسهولة من المتجر.",
     targetUrl: "/shop",
     ctaLabel: "تصفح العروض",
-    recommendedSegments: ["all_registered", "active_push"],
+    recommendedSegments: ["all_registered"],
   },
 ];
 
@@ -93,7 +93,7 @@ export function buildRuleBasedSuggestions(params: {
       body: "اكتشف أحدث العروض المتاحة الآن في المتجر واطلب قهوتك الطازجة بضغطة واحدة.",
       cta: "شاهد العرض الآن",
       time: "10:00 ص – 12:00 ظهراً أو 6:00 م – 8:00 م (بتوقيت القاهرة)",
-      segments: ["all_registered", "active_push"],
+      segments: ["all_registered"],
     },
     returning_customers: {
       title: "نورتنا دايماً في Doctor's Coffee ☕",
@@ -121,7 +121,7 @@ export function buildRuleBasedSuggestions(params: {
       body: "تصفح تشكيلة البن العربي والتركي والمشروبات الباردة والساخنة الآن.",
       cta: "تصفح المتجر",
       time: "5:00 م – 7:30 م (بتوقيت القاهرة)",
-      segments: ["all_registered", "active_push"],
+      segments: ["all_registered"],
     },
     reactivate_inactive: {
       title: "مفتقدينك في Doctor's Coffee ☕",
@@ -135,7 +135,7 @@ export function buildRuleBasedSuggestions(params: {
       body: "شاركنا أجواء الموسم مع فنجان قهوة محمص طازج يصلك أينما كنت.",
       cta: "اكتشف التشكيلة",
       time: "7:00 م – 9:00 م (بتوقيت القاهرة)",
-      segments: ["all_registered", "active_push"],
+      segments: ["all_registered"],
     },
     custom: {
       title: "تحديث جديد من Doctor's Coffee ☕",
