@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
 import AdminShell from "@/components/admin/AdminShell";
+import { AdminBanner, AdminConfirmDialog } from "@/components/admin/AdminUI";
 import { isDiscountActiveAt } from "@/lib/services/pricing";
 import type { CatalogDiscount } from "@/types/commerce";
 
@@ -17,6 +19,8 @@ export default function AdminDiscountsPage() {
   const [categories, setCategories] = useState<SimpleOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   // Form modal
   const [showForm, setShowForm] = useState(false);
@@ -98,22 +102,44 @@ export default function AdminDiscountsPage() {
   };
 
   const toggleActive = async (disc: CatalogDiscount) => {
+    setNotice(null);
     try {
-      await fetch("/api/admin/discounts", {
+      const res = await fetch("/api/admin/discounts", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: disc.id, is_active: !disc.is_active }),
       });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "فشل تحديث حالة العرض.");
+      setNotice({ type: "ok", text: "تم تحديث حالة العرض بنجاح." });
       await loadData();
-    } catch {
-      // ignore
+    } catch (err: unknown) {
+      setNotice({ type: "err", text: err instanceof Error ? err.message : "فشل التحديث." });
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("هل تريد حذف هذا العرض؟")) return;
-    await fetch(`/api/admin/discounts?id=${encodeURIComponent(id)}`, { method: "DELETE" });
-    await loadData();
+  const handleDelete = (id: string) => {
+    setPendingDeleteId(id);
+  };
+
+  const confirmDeleteDiscount = async () => {
+    if (!pendingDeleteId) return;
+    setDeleting(true);
+    setNotice(null);
+    try {
+      const res = await fetch(`/api/admin/discounts?id=${encodeURIComponent(pendingDeleteId)}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "فشل حذف العرض.");
+      setNotice({ type: "ok", text: "تم حذف العرض بنجاح." });
+      setPendingDeleteId(null);
+      await loadData();
+    } catch (err: unknown) {
+      setNotice({ type: "err", text: err instanceof Error ? err.message : "فشل الحذف." });
+    } finally {
+      setDeleting(false);
+    }
   };
 
   const getStatusBadge = (d: CatalogDiscount) => {
@@ -149,16 +175,45 @@ export default function AdminDiscountsPage() {
       }
     >
       {notice && (
-        <div
-          className={`mb-5 p-3.5 rounded-xl text-xs font-semibold border ${
-            notice.type === "ok"
-              ? "bg-emerald-50 border-emerald-200 text-emerald-800"
-              : "bg-red-50 border-red-200 text-red-700"
-          }`}
-        >
-          {notice.text}
+        <div className="mb-5">
+          <AdminBanner
+            tone={notice.type === "ok" ? "success" : "error"}
+            onDismiss={() => setNotice(null)}
+          >
+            {notice.text}
+          </AdminBanner>
         </div>
       )}
+
+      <AdminConfirmDialog
+        open={Boolean(pendingDeleteId)}
+        title="تأكيد حذف العرض التلقائي"
+        description="هل تريد حذف هذا العرض التلقائي نهائياً؟ لن يتأثر أي طلب سابق تم إنشاؤه بالفعل."
+        confirmLabel="حذف العرض"
+        danger
+        busy={deleting}
+        onConfirm={() => void confirmDeleteDiscount()}
+        onCancel={() => setPendingDeleteId(null)}
+      />
+
+      {/* Clear separation banner: Automatic Discounts vs Welcome Coupons */}
+      <div className="mb-6 p-4 rounded-2xl bg-[#F5E8DA]/70 border border-[#D8C1A7] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="space-y-0.5 text-xs sm:text-sm">
+          <p className="font-bold text-[#2D1D13]">
+            هذه الصفحة مخصصة للخصومات التلقائية على المنتجات والتصنيفات
+          </p>
+          <p className="text-[#594536] text-xs">
+            كوبونات الترحيب (15%) محمية وتُدار بشكل منفصل ولا تُدمج مع الخصومات التلقائية (النظام
+            يطبق الخصم الأفضل للعميل دائماً).
+          </p>
+        </div>
+        <Link
+          href="/admin/coupons"
+          className="px-4 py-2 rounded-xl bg-[#2D1D13] hover:bg-[#765333] text-[#FAF6F0] text-xs font-bold transition-colors shrink-0 text-center"
+        >
+          فحص كوبونات الترحيب (15%) ←
+        </Link>
+      </div>
 
       {loading ? (
         <div className="p-12 text-center text-sm text-palette-roasted-brown">جاري التحميل...</div>

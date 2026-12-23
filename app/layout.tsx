@@ -1,12 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
+import { StorefrontFrame } from "@/components/layout/StorefrontFrame";
 import { CartProvider } from "@/lib/context/CartContext";
-import { CartDrawer } from "@/components/cart/CartDrawer";
-import { FloatingSupportButton } from "@/components/shared/FloatingSupportButton";
-import { PwaInstallPrompt } from "@/components/pwa/PwaInstallPrompt";
+import { CustomerProvider } from "@/components/growth/CustomerProvider";
 import { getMetadataBase, VERIFIED_BUSINESS } from "@/lib/constants/seo";
 
 const ibmPlexArabic = IBM_Plex_Sans_Arabic({
@@ -99,32 +96,11 @@ export default function RootLayout({
       dir="rtl"
       className={`${ibmPlexArabic.variable} ${cormorantGaramond.variable} h-full antialiased`}
     >
-      <head>
-        <link
-          rel="preload"
-          as="video"
-          href="/brand/hero-desktop-16x9.mp4"
-          type="video/mp4"
-          media="(min-width: 768px)"
-        />
-        <link
-          rel="preload"
-          as="video"
-          href="/brand/hero-mobile-9x16.mp4"
-          type="video/mp4"
-          media="(max-width: 767px)"
-        />
-      </head>
       <body className="min-h-full flex flex-col font-arabic bg-bg-primary text-text-primary selection:bg-[#F5E8DA] selection:text-[#2D1D13]">
         <CartProvider>
-          <Navbar />
-          <main className="flex-1 pt-14 md:pt-16">
-            {children}
-          </main>
-          <Footer />
-          <CartDrawer />
-          <FloatingSupportButton />
-          <PwaInstallPrompt />
+          <CustomerProvider>
+            <StorefrontFrame>{children}</StorefrontFrame>
+          </CustomerProvider>
         </CartProvider>
       </body>
     </html>

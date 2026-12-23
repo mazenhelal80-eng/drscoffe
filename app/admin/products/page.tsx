@@ -565,7 +565,7 @@ function AdminProductsManager() {
     );
   };
 
-  const openEditProduct = (p: AdminProductRow) => {
+  function openEditProduct(p: AdminProductRow) {
     const existingVars = [...(p.product_variants || [])].sort(
       (a, b) => (a.display_order ?? 0) - (b.display_order ?? 0)
     );
@@ -714,7 +714,7 @@ function AdminProductsManager() {
       })
     );
     setModalOpen(true);
-  };
+  }
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();

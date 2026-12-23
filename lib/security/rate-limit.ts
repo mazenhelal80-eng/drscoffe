@@ -91,3 +91,57 @@ export function getClientIp(headers: Headers): string {
   }
   return '127.0.0.1';
 }
+
+let warnedFallback = false;
+
+/**
+ * Durable, atomic PostgreSQL-backed rate limiter suitable for serverless deployments.
+ * Falls back to the in-memory limiter ONLY if the rate_limit_buckets RPC is not yet
+ * applied in the connected database (logs a warning once).
+ */
+export async function checkDurableRateLimit(
+  identifier: string,
+  options: RateLimitOptions
+): Promise<RateLimitResult & { durable: boolean }> {
+  try {
+    const { getAdminClient } = await import('@/lib/supabase/admin');
+    const adminClient = getAdminClient();
+    const { data, error } = await adminClient.rpc('consume_rate_limit', {
+      p_key: identifier,
+      p_limit: options.limit,
+      p_window_seconds: options.windowSeconds,
+    });
+
+    if (error || !data) {
+      if (!warnedFallback) {
+        warnedFallback = true;
+        console.warn(
+          '[rate-limit] consume_rate_limit RPC unavailable; falling back to in-memory limiter until migration is applied.'
+        );
+      }
+      return { ...checkRateLimit(identifier, options), durable: false };
+    }
+
+    const res = data as {
+      allowed?: boolean;
+      remaining?: number;
+      resetSeconds?: number;
+    };
+
+    return {
+      success: Boolean(res.allowed),
+      limit: options.limit,
+      remaining: typeof res.remaining === 'number' ? res.remaining : 0,
+      resetSeconds: typeof res.resetSeconds === 'number' ? res.resetSeconds : options.windowSeconds,
+      durable: true,
+    };
+  } catch {
+    if (!warnedFallback) {
+      warnedFallback = true;
+      console.warn(
+        '[rate-limit] Durable limiter failed; falling back to in-memory limiter.'
+      );
+    }
+    return { ...checkRateLimit(identifier, options), durable: false };
+  }
+}

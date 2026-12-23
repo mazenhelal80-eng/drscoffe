@@ -4,11 +4,13 @@ import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useCart } from "@/lib/context/CartContext";
+import { useCustomer } from "@/components/growth/CustomerProvider";
 import {
   formatPrice,
   formatTotalWeight,
   getGrindOption,
 } from "@/lib/data/products";
+import { normalizeCouponCode, normalizeEgyptianPhone } from "@/lib/validation/customer";
 import { isDrinkProductType } from "@/types/commerce";
 import {
   WhatsAppOrderService,
@@ -37,14 +39,6 @@ interface PendingOrderSnapshot {
   fullAddress: string;
 }
 
-function normalizeEgyptianPhone(input: string): string {
-  const clean = input.replace(/[\s-]/g, "");
-  if (clean.startsWith("+20")) return clean.slice(3);
-  if (clean.startsWith("0020")) return clean.slice(4);
-  if (clean.startsWith("20") && clean.length === 12) return clean.slice(2);
-  return clean;
-}
-
 function validateEgyptianPhone(input: string): boolean {
   const normalized = normalizeEgyptianPhone(input);
   return /^01[0125][0-9]{8}$/.test(normalized);
@@ -61,6 +55,26 @@ export default function CheckoutPage() {
     isHydrated,
     clearCart,
   } = useCart();
+  const {
+    recognized,
+    coupon: recognizedCoupon,
+    storedCouponCode,
+    appliedCoupon,
+    setAppliedCoupon,
+    openRegisterModal,
+  } = useCustomer();
+
+  // Optional Coupon State (NEVER auto-applied; always revalidated against /api/coupons/validate)
+  const [couponInput, setCouponInput] = useState(appliedCoupon?.code || storedCouponCode || "");
+  const [couponLoading, setCouponLoading] = useState(false);
+  const [couponFeedback, setCouponFeedback] = useState<{
+    applied: boolean;
+    code?: string;
+    couponDiscountAmount: number;
+    message: string;
+    tone: "success" | "info" | "error";
+  } | null>(null);
+  const lastCheckoutValidatedRef = React.useRef<string>("");
 
   // Required Fields
   const [name, setName] = useState("");
@@ -113,6 +127,107 @@ export default function CheckoutPage() {
     return newErrors;
   };
 
+  const handleApplyCoupon = async (overrideCode?: string) => {
+    const code = normalizeCouponCode(
+      overrideCode ?? (couponInput || recognizedCoupon?.code || "")
+    );
+    if (!code) {
+      setCouponFeedback({
+        applied: false,
+        couponDiscountAmount: 0,
+        message: "يرجى إدخال كود الكوبون أولاً.",
+        tone: "error",
+      });
+      return;
+    }
+
+    setCouponLoading(true);
+    setCouponFeedback(null);
+
+    try {
+      const res = await fetch("/api/coupons/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code,
+          phone: phone.trim() ? normalizeEgyptianPhone(phone.trim()) : undefined,
+          items: items.map((it) => ({
+            productId: it.productId,
+            variantId: it.variantId,
+            variantKey: it.variantKey,
+            quantity: it.quantity,
+          })),
+        }),
+      });
+      const data = await res.json();
+
+      if (data?.valid && data?.applied) {
+        const finalCode = data.code || code;
+        const discAmt = Number(data.couponDiscountAmount || 0);
+        const msg = data.message || "تم تطبيق الكوبون بنجاح.";
+        setCouponInput(finalCode);
+        setAppliedCoupon({ code: finalCode, couponDiscountAmount: discAmt, message: msg });
+        setCouponFeedback({
+          applied: true,
+          code: finalCode,
+          couponDiscountAmount: discAmt,
+          message: msg,
+          tone: "success",
+        });
+      } else if (data?.valid && !data?.applied && data?.reason === "automatic_discount_better") {
+        setAppliedCoupon(null);
+        setCouponFeedback({
+          applied: false,
+          code: data.code || code,
+          couponDiscountAmount: 0,
+          message: data.message,
+          tone: "info",
+        });
+      } else {
+        setAppliedCoupon(null);
+        setCouponFeedback({
+          applied: false,
+          couponDiscountAmount: 0,
+          message: data?.message || "الكوبون غير صالح للاستخدام حالياً.",
+          tone: "error",
+        });
+      }
+    } catch {
+      setCouponFeedback({
+        applied: false,
+        couponDiscountAmount: 0,
+        message: "تعذّر التحقق من الكوبون حالياً. حاول مرة أخرى.",
+        tone: "error",
+      });
+    } finally {
+      setCouponLoading(false);
+    }
+  };
+
+  const activeCouponDiscount =
+    couponFeedback?.applied && couponFeedback.couponDiscountAmount > 0
+      ? couponFeedback.couponDiscountAmount
+      : 0;
+
+  // Always revalidate any stored/carried coupon against /api/coupons/validate on checkout load
+  const checkoutItemsSig = items.map((i) => `${i.key}:${i.quantity}:${i.lineTotal}`).join("|");
+  const carriedCouponCode = appliedCoupon?.code || storedCouponCode;
+  React.useEffect(() => {
+    if (!isHydrated || items.length === 0 || !carriedCouponCode) return;
+    const key = `${carriedCouponCode}::${checkoutItemsSig}`;
+    if (lastCheckoutValidatedRef.current === key) return;
+    lastCheckoutValidatedRef.current = key;
+    setCouponInput(carriedCouponCode);
+    void handleApplyCoupon(carriedCouponCode);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isHydrated, items.length, carriedCouponCode, checkoutItemsSig]);
+  const effectiveDiscountTotal =
+    activeCouponDiscount > 0 ? activeCouponDiscount : discountTotal;
+  const effectiveSubtotal =
+    activeCouponDiscount > 0
+      ? Math.max(0, Math.round((originalSubtotal - activeCouponDiscount) * 100) / 100)
+      : subtotal;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (items.length === 0) return;
@@ -148,6 +263,9 @@ export default function CheckoutPage() {
     let backendOrderNumber: string | undefined;
     let backendTrackingToken: string | undefined;
     let backendSaved = false;
+    let serverCouponApplied = activeCouponDiscount > 0;
+    let serverCouponCode = activeCouponDiscount > 0 ? couponFeedback?.code ?? null : null;
+    let serverCouponDiscount = activeCouponDiscount;
 
     // Attempt backend order registration (non-blocking if DB is unavailable)
     try {
@@ -159,6 +277,10 @@ export default function CheckoutPage() {
           customerPhone: normalizedPhone,
           deliveryAddress: combinedAddress,
           deliveryNotes: combinedNotes || null,
+          couponCode:
+            couponFeedback?.applied && couponFeedback.code
+              ? couponFeedback.code
+              : undefined,
           items: items.map((it) => ({
             productId: it.productId,
             variantId: it.variantId,
@@ -172,10 +294,32 @@ export default function CheckoutPage() {
       });
 
       const result = await res.json();
+      if (res.status === 409 && result?.error === "COUPON_REJECTED") {
+        // Do NOT silently place a full-price order when the customer's applied coupon became invalid
+        setCouponFeedback({
+          applied: false,
+          couponDiscountAmount: 0,
+          message:
+            result.message ||
+            "لم يعد الكوبون صالحاً للتطبيق. تم إزالة الخصم لمراجعة الإجمالي قبل المتابعة.",
+          tone: "error",
+        });
+        setSubmissionNotice(
+          "تم إيقاف إرسال الطلب لأن الكوبون المطبّق لم يعد صالحاً. راجع الإجمالي المحدّث ثم اضغط زر تجهيز الطلب للمتابعة بدون كوبون."
+        );
+        setIsSubmitting(false);
+        return;
+      }
+
       if (res.ok && result.success && result.order) {
         backendOrderNumber = result.order.orderNumber;
         backendTrackingToken = result.order.trackingToken;
         backendSaved = true;
+        if (typeof result.order.couponApplied === "boolean") {
+          serverCouponApplied = result.order.couponApplied;
+          serverCouponCode = result.order.couponCode ?? null;
+          serverCouponDiscount = Number(result.order.couponDiscountTotal ?? 0);
+        }
       }
     } catch {
       // Backend unavailable; WhatsApp ordering remains fully functional
@@ -208,10 +352,14 @@ export default function CheckoutPage() {
         lineTotal: it.lineTotal,
       })),
       originalSubtotal,
-      discountTotal,
-      subtotal,
+      discountTotal: serverCouponApplied ? serverCouponDiscount : discountTotal,
+      subtotal: serverCouponApplied
+        ? Math.max(0, Math.round((originalSubtotal - serverCouponDiscount) * 100) / 100)
+        : subtotal,
       deliveryFee: null,
       orderNumber: backendOrderNumber ?? null,
+      couponCode: serverCouponApplied ? serverCouponCode : null,
+      couponDiscountTotal: serverCouponApplied ? serverCouponDiscount : 0,
     };
 
     const whatsappMessage = WhatsAppOrderService.buildOrderMessage(whatsappPayload);
@@ -320,6 +468,15 @@ export default function CheckoutPage() {
                 </h2>
 
                 <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                  {submissionNotice && (
+                    <div
+                      role="alert"
+                      data-testid="checkout-submission-notice"
+                      className="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs sm:text-sm font-semibold leading-relaxed"
+                    >
+                      {submissionNotice}
+                    </div>
+                  )}
                   {/* Full Name & Phone Grid */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
@@ -558,7 +715,7 @@ export default function CheckoutPage() {
                           <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                             <polyline points="20 6 9 17 4 12" />
                           </svg>
-                          <span>تجهيز الطلب للتأكيد عبر واتساب ({formatPrice(subtotal)})</span>
+                          <span>تجهيز الطلب للتأكيد عبر واتساب ({formatPrice(effectiveSubtotal)})</span>
                         </>
                       )}
                     </button>
@@ -644,6 +801,80 @@ export default function CheckoutPage() {
                   ))}
                 </div>
 
+                {/* Optional Coupon Section (Explicit apply, never stacked) */}
+                <div className="pt-4 border-t border-border-subtle space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <label
+                      htmlFor="checkout-coupon-input"
+                      className="text-xs font-bold text-palette-dark-espresso"
+                    >
+                      كود الخصم / الكوبون الترحيبي
+                    </label>
+                    {!recognized && (
+                      <button
+                        type="button"
+                        onClick={() => openRegisterModal("checkout")}
+                        className="text-[11px] font-bold text-[#765333] hover:underline cursor-pointer"
+                      >
+                        احصل على 15% خصم
+                      </button>
+                    )}
+                  </div>
+
+                  {recognizedCoupon?.status === "issued" && !couponInput && !couponFeedback?.applied && (
+                    <button
+                      type="button"
+                      onClick={() => setCouponInput(recognizedCoupon.code)}
+                      className="w-full text-right px-3 py-2 rounded-xl bg-[#F5E8DA]/70 border border-dashed border-[#B99A79] text-xs text-[#2D1D13] hover:bg-[#F5E8DA] transition-colors cursor-pointer"
+                    >
+                      لديك كوبون ترحيبي متاح:{" "}
+                      <span className="font-mono font-bold" dir="ltr">
+                        {recognizedCoupon.code}
+                      </span>{" "}
+                      — اضغط لتعبئته
+                    </button>
+                  )}
+
+                  <div className="flex gap-2">
+                    <input
+                      id="checkout-coupon-input"
+                      type="text"
+                      value={couponInput}
+                      onChange={(e) => {
+                        setCouponInput(e.target.value.toUpperCase());
+                        if (couponFeedback) setCouponFeedback(null);
+                      }}
+                      placeholder="DRS-XXXX-XXXX"
+                      dir="ltr"
+                      className="flex-1 px-3 py-2.5 rounded-xl border border-border-default bg-surface-base text-xs font-mono text-palette-dark-espresso focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#765333]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void handleApplyCoupon()}
+                      disabled={couponLoading}
+                      data-testid="apply-coupon-btn"
+                      className="px-4 py-2.5 rounded-xl bg-[#2D1D13] hover:bg-[#765333] disabled:opacity-60 text-[#FAF6F0] text-xs font-bold transition-colors shrink-0 cursor-pointer"
+                    >
+                      {couponLoading ? "جاري التحقق..." : "تطبيق"}
+                    </button>
+                  </div>
+
+                  {couponFeedback && (
+                    <p
+                      data-testid="coupon-feedback"
+                      className={`text-xs rounded-xl px-3 py-2 border leading-relaxed ${
+                        couponFeedback.tone === "success"
+                          ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                          : couponFeedback.tone === "info"
+                          ? "bg-amber-50 border-amber-200 text-amber-900"
+                          : "bg-red-50 border-red-200 text-red-700"
+                      }`}
+                    >
+                      {couponFeedback.message}
+                    </p>
+                  )}
+                </div>
+
                 {/* Totals */}
                 <div className="pt-4 border-t border-border-subtle space-y-2.5 text-xs sm:text-sm">
                   {totalWeightGrams > 0 && (
@@ -655,15 +886,19 @@ export default function CheckoutPage() {
                     </div>
                   )}
 
-                  {discountTotal > 0 && (
+                  {effectiveDiscountTotal > 0 && (
                     <>
                       <div className="flex items-center justify-between text-palette-roasted-brown">
                         <span>المجموع قبل الخصم:</span>
                         <span className="line-through">{formatPrice(originalSubtotal)}</span>
                       </div>
                       <div className="flex items-center justify-between text-emerald-700 font-bold">
-                        <span>إجمالي التوفير:</span>
-                        <span>-{formatPrice(discountTotal)}</span>
+                        <span>
+                          {activeCouponDiscount > 0
+                            ? `خصم الكوبون (${couponFeedback?.code}):`
+                            : "إجمالي التوفير:"}
+                        </span>
+                        <span>-{formatPrice(effectiveDiscountTotal)}</span>
                       </div>
                     </>
                   )}
@@ -674,7 +909,7 @@ export default function CheckoutPage() {
                       data-testid="checkout-subtotal"
                       className="font-bold text-palette-coffee-brown"
                     >
-                      {formatPrice(subtotal)}
+                      {formatPrice(effectiveSubtotal)}
                     </span>
                   </div>
 
@@ -690,7 +925,7 @@ export default function CheckoutPage() {
                       الإجمالي قبل التوصيل:
                     </span>
                     <span className="font-black text-lg text-palette-coffee-brown">
-                      {formatPrice(subtotal)}
+                      {formatPrice(effectiveSubtotal)}
                     </span>
                   </div>
                 </div>

@@ -49,6 +49,8 @@ export function resolveBestDiscount(
   let bestSpecificity = -1;
 
   for (const disc of discounts) {
+    // Coupon-only offers must NEVER be applied automatically
+    if (disc.requires_coupon) continue;
     if (!isDiscountActiveAt(disc, now)) continue;
 
     let specificity = 0;
@@ -146,5 +148,42 @@ export function calculateCartLineTotals(
     lineOriginalTotal: roundMoney((safeOrig + addonsUnitTotal) * safeQty),
     lineDiscountTotal: roundMoney(safeDisc * safeQty),
     lineTotal: roundMoney(unitPrice * safeQty),
+  };
+}
+
+/**
+ * Compares a coupon discount against the cart's automatic discount total.
+ * Strictly non-stacking: applies coupon ONLY if it yields a greater discount.
+ */
+export function compareCouponVsAutoDiscount(params: {
+  baseSubtotal: number;
+  autoDiscountTotal: number;
+  couponType: "percentage" | "fixed";
+  couponValue: number;
+}): {
+  couponDiscountTotal: number;
+  winner: "coupon" | "automatic";
+  savingsApplied: number;
+} {
+  const safeBase = Math.max(0, roundMoney(params.baseSubtotal));
+  const safeAuto = Math.max(0, roundMoney(params.autoDiscountTotal));
+
+  const couponDiscountTotal =
+    params.couponType === "percentage"
+      ? roundMoney((safeBase * Math.min(100, Math.max(0, params.couponValue))) / 100)
+      : roundMoney(Math.min(safeBase, Math.max(0, params.couponValue)));
+
+  if (couponDiscountTotal > safeAuto) {
+    return {
+      couponDiscountTotal,
+      winner: "coupon",
+      savingsApplied: couponDiscountTotal,
+    };
+  }
+
+  return {
+    couponDiscountTotal: 0,
+    winner: "automatic",
+    savingsApplied: safeAuto,
   };
 }

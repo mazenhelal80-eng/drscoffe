@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { useCustomer } from "@/components/growth/CustomerProvider";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -48,33 +49,49 @@ function detectIosSafari(): boolean {
 
 export function PwaInstallPrompt() {
   const pathname = usePathname();
+  const { isRegisterModalOpen } = useCustomer();
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showIosGuide, setShowIosGuide] = useState(false);
   const [eligibleByEngagement, setEligibleByEngagement] = useState(false);
   const [dismissed, setDismissed] = useState(true);
   const [installed, setInstalled] = useState(false);
   const [installing, setInstalling] = useState(false);
+  const [waitingWorker, setWaitingWorker] = useState<ServiceWorker | null>(null);
+  const [updatingApp, setUpdatingApp] = useState(false);
 
-  // Never show on admin, checkout, or cart routes
+  // Never show on admin, checkout, cart, register, or while registration modal is open
   const isSuppressedRoute =
     pathname.startsWith("/admin") ||
     pathname.startsWith("/checkout") ||
-    pathname.startsWith("/cart");
+    pathname.startsWith("/cart") ||
+    pathname.startsWith("/register") ||
+    isRegisterModalOpen;
 
-  // 1. Register Service Worker safely once
+  // 1. Register Service Worker safely once & surface non-disruptive update prompt
   useEffect(() => {
     if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
+
+    let refreshing = false;
+    const onControllerChange = () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    };
+    navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
 
     const registerSw = async () => {
       try {
         const existing = await navigator.serviceWorker.getRegistration("/");
         const reg = existing || (await navigator.serviceWorker.register("/sw.js", { scope: "/" }));
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          setWaitingWorker(reg.waiting);
+        }
         reg.addEventListener("updatefound", () => {
           const nextWorker = reg.installing;
           if (!nextWorker) return;
           nextWorker.addEventListener("statechange", () => {
             if (nextWorker.state === "installed" && navigator.serviceWorker.controller) {
-              nextWorker.postMessage({ type: "SKIP_WAITING" });
+              setWaitingWorker(nextWorker);
             }
           });
         });
@@ -83,7 +100,10 @@ export function PwaInstallPrompt() {
       }
     };
 
-    registerSw();
+    void registerSw();
+    return () => {
+      navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
+    };
   }, []);
 
   // 2. Detect standalone mode, dismissal state, beforeinstallprompt, and iOS Safari
@@ -172,6 +192,12 @@ export function PwaInstallPrompt() {
     }
   };
 
+  const handleApplyUpdate = () => {
+    if (!waitingWorker || updatingApp) return;
+    setUpdatingApp(true);
+    waitingWorker.postMessage({ type: "SKIP_WAITING" });
+  };
+
   const canShowNative = Boolean(deferredPrompt);
   const canShow =
     !isSuppressedRoute &&
@@ -179,6 +205,39 @@ export function PwaInstallPrompt() {
     !dismissed &&
     eligibleByEngagement &&
     (canShowNative || showIosGuide);
+
+  if (waitingWorker && !pathname.startsWith("/admin")) {
+    return (
+      <aside
+        role="status"
+        aria-label="تحديث متاح للتطبيق"
+        data-testid="pwa-update-banner"
+        className="fixed bottom-4 left-4 right-4 sm:right-auto sm:w-[340px] z-50 rounded-2xl bg-[#2D1D13] text-[#FAF6F0] border border-[#B99A79]/50 p-4 shadow-xl text-right"
+      >
+        <p className="text-xs sm:text-sm font-bold">يتوفر تحديث جديد لتطبيق Doctor&apos;s Coffee</p>
+        <p className="text-[11px] text-[#F5E8DA]/85 mt-1">
+          حدّث الآن للحصول على أحدث المزايا دون فقدان سلة المشتريات أو بياناتك.
+        </p>
+        <div className="flex items-center gap-2 mt-3">
+          <button
+            type="button"
+            onClick={handleApplyUpdate}
+            disabled={updatingApp}
+            className="flex-1 py-2 px-3 rounded-xl bg-[#F5E8DA] hover:bg-white text-[#2D1D13] text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+          >
+            {updatingApp ? "جاري التحديث..." : "تحديث الآن"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setWaitingWorker(null)}
+            className="py-2 px-3 rounded-xl text-[#D8C1A7] hover:bg-white/10 text-xs font-semibold cursor-pointer"
+          >
+            لاحقاً
+          </button>
+        </div>
+      </aside>
+    );
+  }
 
   if (!canShow) return null;
 
@@ -228,7 +287,7 @@ export function PwaInstallPrompt() {
                   data-testid="pwa-install-btn"
                   className="flex-1 min-h-[38px] px-3.5 py-2 rounded-xl bg-[#765333] hover:bg-[#A87545] text-[#FAF6F0] text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  {installing ? "جاري التثبيت..." : "تثبيت التطبيق"}
+                  {installing ? "جاري التثبيت..." : "ثبّت التطبيق"}
                 </button>
                 <button
                   type="button"

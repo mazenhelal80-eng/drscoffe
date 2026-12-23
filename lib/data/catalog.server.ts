@@ -162,11 +162,13 @@ export async function getPublicCatalog(): Promise<PublicCatalogData> {
 
     const categoryMap = new Map(categories.map((c) => [c.id, c]));
 
-    const rawDiscounts = ((discsRes.data || []) as unknown as CatalogDiscount[]).map((d) => ({
-      ...d,
-      discount_value: Number(d.discount_value),
-      priority: Number(d.priority ?? 0),
-    }));
+    const rawDiscounts = ((discsRes.data || []) as unknown as CatalogDiscount[])
+      .filter((d) => !d.requires_coupon)
+      .map((d) => ({
+        ...d,
+        discount_value: Number(d.discount_value),
+        priority: Number(d.priority ?? 0),
+      }));
 
     const rawAddons = ((addonsRes.data || []) as unknown as CatalogAddon[]).map((a) => ({
       ...a,

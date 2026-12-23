@@ -1,19 +1,39 @@
 "use client";
 
-import { TECH_SUPPORT } from "@/lib/constants/support";
+import { usePathname } from "next/navigation";
+import { useCart } from "@/lib/context/CartContext";
+
+const STORE_WHATSAPP_NUMBER = "201038314642";
+const STORE_WHATSAPP_LOCAL = "01038314642";
+const STORE_WHATSAPP_MESSAGE =
+  "أهلًا Doctor’s Coffee، عندي استفسار بخصوص المنتجات والطلبات ☕";
+
+const STORE_WHATSAPP_URL = `https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(
+  STORE_WHATSAPP_MESSAGE
+)}`;
 
 export function FloatingSupportButton() {
-  const supportUrl = TECH_SUPPORT.getWhatsAppUrl();
+  const pathname = usePathname();
+  const { isDrawerOpen } = useCart();
+
+  // Never cover the open Cart Drawer
+  if (isDrawerOpen) return null;
+
+  const isCheckoutOrCart = Boolean(
+    pathname && (pathname.startsWith("/checkout") || pathname.startsWith("/cart"))
+  );
 
   return (
     <a
-      href={supportUrl}
+      href={STORE_WHATSAPP_URL}
       target="_blank"
       rel="noopener noreferrer"
       data-testid="floating-support-btn"
-      aria-label={`${TECH_SUPPORT.displayNameAr} — ${TECH_SUPPORT.ctaLabelAr}`}
-      title={`${TECH_SUPPORT.displayNameAr} (${TECH_SUPPORT.localPhone})`}
-      className="group fixed left-4 sm:left-6 bottom-20 lg:bottom-6 z-40 inline-flex items-center gap-0 md:hover:gap-2.5 h-12 min-w-12 px-3 rounded-full bg-[#2D1D13] hover:bg-[#765333] text-[#FAF6F0] border border-[#B99A79]/60 shadow-[0_8px_24px_rgba(45,29,19,0.32)] hover:shadow-[0_12px_30px_rgba(45,29,19,0.42)] active:scale-95 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A87545] focus-visible:ring-offset-2"
+      aria-label={`تواصل مع Doctor's Coffee عبر واتساب (${STORE_WHATSAPP_LOCAL})`}
+      title={`تواصل عبر واتساب (${STORE_WHATSAPP_LOCAL})`}
+      className={`group fixed left-4 sm:left-6 z-30 inline-flex items-center gap-0 md:hover:gap-2.5 h-12 min-w-12 px-3 rounded-full bg-[#2D1D13] hover:bg-[#765333] text-[#FAF6F0] border border-[#B99A79]/65 shadow-[0_8px_24px_rgba(45,29,19,0.32)] hover:shadow-[0_12px_30px_rgba(45,29,19,0.42)] active:scale-95 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B99A79] focus-visible:ring-offset-2 ${
+        isCheckoutOrCart ? "bottom-24 sm:bottom-6" : "bottom-5 sm:bottom-6"
+      }`}
     >
       {/* Recognizable WhatsApp Icon */}
       <span className="flex items-center justify-center w-6 h-6 shrink-0 text-[#25D366] group-hover:text-[#FAF6F0] transition-colors">
@@ -27,8 +47,8 @@ export function FloatingSupportButton() {
       </span>
 
       {/* Desktop Hover Reveal Label */}
-      <span className="hidden md:inline-block max-w-0 overflow-hidden whitespace-nowrap text-xs font-bold text-[#FAF6F0] opacity-0 group-hover:max-w-[110px] group-hover:opacity-100 group-focus-visible:max-w-[110px] group-focus-visible:opacity-100 transition-all duration-200">
-        {TECH_SUPPORT.displayNameAr}
+      <span className="hidden md:inline-block max-w-0 overflow-hidden whitespace-nowrap text-xs font-bold text-[#FAF6F0] opacity-0 group-hover:max-w-[120px] group-hover:opacity-100 group-focus-visible:max-w-[120px] group-focus-visible:opacity-100 transition-all duration-200">
+        تواصل واتساب
       </span>
     </a>
   );

@@ -57,6 +57,23 @@ export interface CatalogDiscount {
   ends_at: string | null;
   is_active: boolean;
   priority: number;
+  requires_coupon?: boolean;
+  coupon_kind?: string | null;
+}
+
+export type CouponStatus = "issued" | "reserved" | "redeemed" | "expired" | "revoked";
+export type CouponKind = "welcome" | "campaign";
+
+export interface PublicCouponInfo {
+  id: string;
+  code: string;
+  kind: CouponKind;
+  discountType: DiscountType;
+  discountValue: number;
+  status: CouponStatus;
+  issuedAt: string;
+  expiresAt: string;
+  redeemedAt: string | null;
 }
 
 export interface ResolvedVariantPricing {

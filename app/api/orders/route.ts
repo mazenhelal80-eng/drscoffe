@@ -5,15 +5,23 @@
 // ==============================================================================
 
 import { NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
 import { getAdminClient } from '@/lib/supabase/admin';
 import { generateTrackingToken, hashTrackingToken } from '@/lib/security/tracking';
-import { checkRateLimit, getClientIp } from '@/lib/security/rate-limit';
+import { checkDurableRateLimit, getClientIp } from '@/lib/security/rate-limit';
+import { normalizeCouponCode, normalizeEgyptianPhone } from '@/lib/validation/customer';
+import { ATTRIBUTION_COOKIE_NAME, verifyAttributionToken } from '@/lib/push/validation';
 
 interface OrderCreationResult {
   orderId: string;
   orderNumber: string;
   status: string;
   subtotal: number;
+  discountTotal?: number;
+  couponApplied?: boolean;
+  couponCode?: string | null;
+  couponDiscountTotal?: number;
+  couponReason?: string | null;
   deliveryFee: number | null;
   total: number | null;
   createdAt: string;
@@ -33,9 +41,9 @@ const PHONE_REGEX = /^01[0125][0-9]{8}$/;
 
 export async function POST(request: Request) {
   try {
-    // 1. Rate Limiting Check: max 5 orders per 10 minutes per IP
+    // 1. Durable Rate Limiting Check: max 5 orders per 10 minutes per IP
     const clientIp = getClientIp(request.headers);
-    const rateLimit = checkRateLimit(`order_submit:${clientIp}`, {
+    const rateLimit = await checkDurableRateLimit(`order_submit:${clientIp}`, {
       limit: 5,
       windowSeconds: 600,
     });
@@ -63,9 +71,10 @@ export async function POST(request: Request) {
     }
 
     const customerName = typeof body.customerName === 'string' ? body.customerName.trim() : '';
-    const customerPhone = typeof body.customerPhone === 'string' ? body.customerPhone.trim() : '';
+    const customerPhone = typeof body.customerPhone === 'string' ? normalizeEgyptianPhone(body.customerPhone) : '';
     const deliveryAddress = typeof body.deliveryAddress === 'string' ? body.deliveryAddress.trim() : '';
     const deliveryNotes = typeof body.deliveryNotes === 'string' ? body.deliveryNotes.trim() : null;
+    const couponCode = typeof body.couponCode === 'string' ? normalizeCouponCode(body.couponCode) : null;
     const items = Array.isArray(body.items) ? body.items : [];
 
     if (!customerName || customerName.length < 3) {
@@ -147,6 +156,7 @@ export async function POST(request: Request) {
       customerPhone,
       deliveryAddress,
       deliveryNotes,
+      couponCode: couponCode || undefined,
       items: (items as RequestItem[]).map((it) => ({
         productId: it.productId,
         variantId: typeof it.variantId === 'string' ? it.variantId.trim() : undefined,
@@ -164,17 +174,61 @@ export async function POST(request: Request) {
     });
 
     if (error) {
-      console.error('create_order_v1 RPC error:', error);
+      console.error('create_order_v1 RPC error:', error.code, error.message);
+      const rawMsg = String(error.message || '');
+      const couponMatch = rawMsg.match(/COUPON_REJECTED:([a-z_]+)/);
+      if (couponMatch) {
+        const couponReason = couponMatch[1];
+        const reasonMessages: Record<string, string> = {
+          not_found: 'كود الكوبون غير صالح. يرجى مراجعة السعر قبل إتمام الطلب.',
+          wrong_customer: 'هذا الكوبون غير مرتبط برقم الموبايل المدخل.',
+          already_redeemed: 'تم استخدام هذا الكوبون من قبل ولا يمكن تطبيقه مجدداً.',
+          already_reserved: 'هذا الكوبون محجوز حالياً لطلب آخر قيد التنفيذ.',
+          revoked: 'هذا الكوبون لم يعد متاحاً للاستخدام.',
+          expired: 'انتهت صلاحية هذا الكوبون.',
+        };
+        return NextResponse.json(
+          {
+            error: 'COUPON_REJECTED',
+            couponReason,
+            message:
+              reasonMessages[couponReason] ||
+              'لم يعد الكوبون صالحاً للتطبيق. يرجى مراجعة الإجمالي قبل المتابعة.',
+          },
+          { status: 409 }
+        );
+      }
       return NextResponse.json(
         {
           error: 'ORDER_CREATION_FAILED',
-          message: error.message || 'حدث خطأ أثناء حفظ الطلب في قاعدة البيانات.',
+          message: 'تعذّر حفظ الطلب حالياً. يرجى مراجعة البيانات والمحاولة مرة أخرى أو الإرسال عبر واتساب مباشرة.',
         },
         { status: 400 }
       );
     }
 
     const orderRes = data as unknown as OrderCreationResult;
+
+    // 5b. Attach verifiable campaign/notification attribution if customer clicked a push notification
+    try {
+      const cookieStore = await cookies();
+      const rawAttr = cookieStore.get(ATTRIBUTION_COOKIE_NAME)?.value;
+      const attr = verifyAttributionToken(rawAttr);
+      if (attr && orderRes?.orderId) {
+        await adminClient
+          .from('orders')
+          .update({
+            attributed_campaign_id: attr.campaignId,
+            attributed_notification_id: attr.notificationId,
+            attributed_delivery_id: attr.deliveryId,
+            attributed_at: new Date().toISOString(),
+          })
+          .eq('id', orderRes.orderId)
+          .is('attributed_delivery_id', null);
+      }
+    } catch {
+      // Attribution is best-effort and must never fail a confirmed order
+    }
 
     // 6. Return successful response with raw trackingToken
     return NextResponse.json({
@@ -184,6 +238,11 @@ export async function POST(request: Request) {
         orderNumber: orderRes.orderNumber,
         status: orderRes.status,
         subtotal: orderRes.subtotal,
+        discountTotal: orderRes.discountTotal ?? 0,
+        couponApplied: Boolean(orderRes.couponApplied),
+        couponCode: orderRes.couponCode ?? null,
+        couponDiscountTotal: orderRes.couponDiscountTotal ?? 0,
+        couponReason: orderRes.couponReason ?? null,
         deliveryFee: orderRes.deliveryFee,
         total: orderRes.total,
         trackingToken,

@@ -27,7 +27,12 @@ export async function GET() {
       return NextResponse.json({ error: "FETCH_FAILED", message: error.message }, { status: 400 });
     }
 
-    return NextResponse.json({ success: true, discounts: data || [] });
+    // Exclude system coupon-only offers (requires_coupon = true) from ordinary automatic discounts
+    const automaticDiscounts = ((data || []) as Array<Record<string, unknown>>).filter(
+      (d) => d.requires_coupon !== true
+    );
+
+    return NextResponse.json({ success: true, discounts: automaticDiscounts });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "حدث خطأ في النظام.";
     return NextResponse.json({ error: "INTERNAL_ERROR", message }, { status: 500 });
@@ -130,6 +135,22 @@ export async function PATCH(request: Request) {
     if (body.priority !== undefined) updateData.priority = Number(body.priority);
 
     const adminClient = getAdminClient();
+    const { data: existingDisc } = await adminClient
+      .from("discounts" as never)
+      .select("id, requires_coupon")
+      .eq("id", id)
+      .maybeSingle();
+
+    if ((existingDisc as { requires_coupon?: boolean } | null)?.requires_coupon === true) {
+      return NextResponse.json(
+        {
+          error: "COUPON_OFFER_PROTECTED",
+          message: "عروض الكوبونات الترحيبية تُدار بشكل مستقل ولا يمكن تعديلها من قائمة الخصومات التلقائية.",
+        },
+        { status: 403 }
+      );
+    }
+
     const { data, error } = await adminClient
       .from("discounts" as never)
       .update(updateData as never)
@@ -163,6 +184,22 @@ export async function DELETE(request: Request) {
     }
 
     const adminClient = getAdminClient();
+    const { data: existingDisc } = await adminClient
+      .from("discounts" as never)
+      .select("id, requires_coupon")
+      .eq("id", id)
+      .maybeSingle();
+
+    if ((existingDisc as { requires_coupon?: boolean } | null)?.requires_coupon === true) {
+      return NextResponse.json(
+        {
+          error: "COUPON_OFFER_PROTECTED",
+          message: "لا يمكن حذف عرض الكوبون الترحيبي من قائمة الخصومات التلقائية.",
+        },
+        { status: 403 }
+      );
+    }
+
     const { error } = await adminClient.from("discounts" as never).delete().eq("id", id);
     if (error) {
       return NextResponse.json({ error: "DELETE_FAILED", message: error.message }, { status: 400 });

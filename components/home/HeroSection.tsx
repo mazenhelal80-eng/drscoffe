@@ -75,12 +75,23 @@ export default function HeroSection() {
     >
       {/* 1. Background Cinematic Video Layer (Downloads ONLY the active breakpoint video) */}
       <div className="absolute inset-0 z-0 overflow-hidden bg-[#2D1D13]" aria-hidden="true">
+        {/* Instant Warm Poster Layer (prevents any black flash before video frames decode) */}
+        <Image
+          src="/brand/logo-animated-poster.png"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center md:object-[62%_65%] opacity-35 select-none pointer-events-none"
+        />
+
         {activeVideoSrc && !reducedMotion ? (
           <video
             ref={videoRef}
             key={activeVideoSrc}
             src={activeVideoSrc}
-            className={`w-full h-full object-cover object-center md:object-[62%_65%] scale-[1.01] transition-opacity duration-500 ${
+            poster="/brand/logo-animated-poster.png"
+            className={`relative z-[1] w-full h-full object-cover object-center md:object-[62%_65%] scale-[1.01] transition-opacity duration-500 ${
               videoReady ? "opacity-100" : "opacity-0"
             }`}
             autoPlay
@@ -95,14 +106,14 @@ export default function HeroSection() {
           />
         ) : (
           /* Reduced-Motion & Pre-Hydration Ambient Fallback */
-          <div className="w-full h-full bg-gradient-to-br from-[#2D1D13] via-[#3A2417] to-[#1D120B] flex items-center justify-center md:justify-start md:pr-[12%]">
+          <div className="relative z-[1] w-full h-full bg-gradient-to-br from-[#2D1D13]/85 via-[#3A2417]/80 to-[#1D120B]/90 flex items-center justify-center md:justify-start md:pr-[12%]">
             <Image
               src="/brand/logo-light.png"
               alt=""
               width={260}
               height={260}
               priority
-              className="opacity-20 w-48 md:w-64 h-auto object-contain select-none"
+              className="opacity-25 w-48 md:w-64 h-auto object-contain select-none"
             />
           </div>
         )}
@@ -159,27 +170,24 @@ export default function HeroSection() {
             </span>
           </div>
 
-          {/* Expressive Arabic Headline */}
+          {/* Expressive Arabic Sales Hook */}
           <h1
             id="hero-title-desktop"
-            className="hero-text-shadow font-arabic font-bold text-[#FAF6F0] leading-[1.18] tracking-normal"
-            style={{ fontSize: "clamp(2.35rem, 3.9vw, 3.65rem)" }}
+            className="hero-text-shadow font-arabic font-bold text-[#FAF6F0] leading-[1.2] tracking-normal"
+            style={{ fontSize: "clamp(2.35rem, 3.8vw, 3.55rem)" }}
           >
-            قهوة في السادات
-            <span className="block mt-1.5">
-              يعني{" "}
-              <span className="font-editorial font-semibold text-[#D8C1A7] tracking-normal" dir="ltr">
-                DR&apos;s Coffee
-              </span>
+            مش مجرد قهوة...
+            <span className="block mt-1.5 text-[#D8C1A7]">
+              دي لحظتك المفضلة
             </span>
           </h1>
 
           {/* Short Supporting Copy */}
           <p
-            className="hero-text-shadow-sm font-arabic text-[#F5E8DA]/90 leading-[1.8] max-w-[38ch]"
-            style={{ fontSize: "clamp(0.95rem, 1.15vw, 1.1rem)" }}
+            className="hero-text-shadow-sm font-arabic text-[#F5E8DA]/90 leading-[1.8] max-w-[36ch]"
+            style={{ fontSize: "clamp(0.95rem, 1.12vw, 1.08rem)" }}
           >
-            حبوب أرابيكا منتقاة وتحميص طازج بعناية، مع طحن مخصص لطريقة تحضيرك بأوزان تبدأ من 125 جرام وتوصيل محلي داخل مدينة السادات.
+            تحميص طازج على أصوله وطحن مخصص لذوقك — من تروفال مول لباب بيتك في مدينة السادات.
           </p>
 
           {/* Primary & Secondary CTAs */}
@@ -190,7 +198,7 @@ export default function HeroSection() {
               data-testid="hero-primary-cta"
               className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-[#A87545] hover:bg-[#765333] active:scale-[0.98] text-[#FAF6F0] font-bold text-sm lg:text-base shadow-[0_10px_28px_rgba(15,8,4,0.45)] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8C1A7]"
             >
-              <span>توليفات بن الدوك</span>
+              <span>استكشف المنيو الآن</span>
               <svg
                 width="18"
                 height="18"
@@ -252,17 +260,17 @@ export default function HeroSection() {
 
           <h1
             id="hero-title-mobile"
-            className="hero-text-shadow font-arabic font-bold text-[#FAF6F0] leading-[1.22]"
-            style={{ fontSize: "clamp(1.75rem, 7.2vw, 2.35rem)" }}
+            className="hero-text-shadow font-arabic font-bold text-[#FAF6F0] leading-[1.24]"
+            style={{ fontSize: "clamp(1.75rem, 7vw, 2.3rem)" }}
           >
-            قهوة في السادات يعني{" "}
-            <span className="font-editorial font-semibold text-[#D8C1A7] block mt-0.5" dir="ltr">
-              DR&apos;s Coffee
+            مش مجرد قهوة...
+            <span className="block mt-1 text-[#D8C1A7]">
+              دي لحظتك المفضلة
             </span>
           </h1>
 
           <p className="hero-text-shadow-sm font-arabic text-xs sm:text-sm text-[#F5E8DA]/90 leading-[1.7] max-w-[30ch] mx-auto">
-            تحميص طازج وطحن مخصص لذوقك بأوزان تبدأ من 125 جرام.
+            تحميص طازج وطحن مخصص لذوقك — من تروفال مول لباب بيتك.
           </p>
         </div>
 
@@ -277,7 +285,7 @@ export default function HeroSection() {
             data-testid="hero-mobile-primary-cta"
             className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#A87545] hover:bg-[#765333] active:scale-[0.98] text-[#FAF6F0] font-bold text-sm shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-all"
           >
-            <span>توليفات بن الدوك</span>
+            <span>استكشف المنيو الآن</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
               <path d="M19 12H5M12 19l-7-7 7-7" />
             </svg>

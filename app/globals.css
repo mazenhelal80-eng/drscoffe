@@ -227,3 +227,67 @@ body {
 .hero-text-shadow-sm {
   text-shadow: 0 1px 12px rgba(15, 8, 4, 0.55);
 }
+
+/* ─────────────────────────────────────────────────────────────
+   PREMIUM WELCOME POPUP MOTION (Lightweight & Reduced-Motion Safe)
+   ───────────────────────────────────────────────────────────── */
+@keyframes drsOverlayFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes drsPopupEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes drsStaggerFade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-drs-overlay {
+  animation: drsOverlayFadeIn 260ms ease-out both;
+}
+
+.animate-drs-popup {
+  animation: drsPopupEnter 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-drs-stagger-1 {
+  animation: drsStaggerFade 320ms ease-out 70ms both;
+}
+
+.animate-drs-stagger-2 {
+  animation: drsStaggerFade 320ms ease-out 130ms both;
+}
+
+.animate-drs-stagger-3 {
+  animation: drsStaggerFade 320ms ease-out 190ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-drs-overlay,
+  .animate-drs-popup,
+  .animate-drs-stagger-1,
+  .animate-drs-stagger-2,
+  .animate-drs-stagger-3 {
+    animation: none !important;
+  }
+}

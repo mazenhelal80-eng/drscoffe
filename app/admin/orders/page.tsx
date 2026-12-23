@@ -8,6 +8,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import AdminShell from "@/components/admin/AdminShell";
+import { AdminBanner } from "@/components/admin/AdminUI";
 import { getGrindOption } from "@/lib/data/products";
 
 interface OrderItem {
@@ -71,6 +72,7 @@ export default function AdminOrdersPage() {
   const [deliveryFeeInput, setDeliveryFeeInput] = useState("15");
   const [cancelReasonInput, setCancelReasonInput] = useState("");
   const [actionLoading, setActionLoading] = useState(false);
+  const [feedback, setFeedback] = useState<{ tone: "success" | "error"; text: string } | null>(null);
 
   const closeActionModal = useCallback(() => {
     setActiveModalOrder(null);
@@ -117,6 +119,7 @@ export default function AdminOrdersPage() {
   // Handle Status Update Actions
   const handleUpdateStatus = async (orderId: string, status: string, reason?: string) => {
     setActionLoading(true);
+    setFeedback(null);
     try {
       const res = await fetch(`/api/admin/orders/${orderId}`, {
         method: "PATCH",
@@ -129,9 +132,13 @@ export default function AdminOrdersPage() {
         const data = await res.json();
         throw new Error(data.message || "فشل تحديث الحالة.");
       }
+      setFeedback({ tone: "success", text: "تم تحديث حالة الطلب بنجاح." });
       await fetchOrders();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "فشل تحديث الحالة.");
+      setFeedback({
+        tone: "error",
+        text: err instanceof Error ? err.message : "فشل تحديث الحالة.",
+      });
     } finally {
       setActionLoading(false);
     }
@@ -141,6 +148,7 @@ export default function AdminOrdersPage() {
   const handleConfirmOrder = async () => {
     if (!activeModalOrder) return;
     setActionLoading(true);
+    setFeedback(null);
     try {
       const fee = parseFloat(deliveryFeeInput);
       const res = await fetch(`/api/admin/orders/${activeModalOrder.id}`, {
@@ -155,9 +163,13 @@ export default function AdminOrdersPage() {
         throw new Error(data.message || "فشل تأكيد الطلب.");
       }
       setActiveModalOrder(null);
+      setFeedback({ tone: "success", text: `تم تأكيد الطلب وتحديد التوصيل (${fee} ج.م) بنجاح.` });
       await fetchOrders();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "فشل تأكيد الطلب.");
+      setFeedback({
+        tone: "error",
+        text: err instanceof Error ? err.message : "فشل تأكيد الطلب.",
+      });
     } finally {
       setActionLoading(false);
     }
@@ -167,6 +179,7 @@ export default function AdminOrdersPage() {
   const handleCancelOrder = async () => {
     if (!activeModalOrder || !cancelReasonInput.trim()) return;
     setActionLoading(true);
+    setFeedback(null);
     try {
       const res = await fetch(`/api/admin/orders/${activeModalOrder.id}`, {
         method: "PATCH",
@@ -180,9 +193,13 @@ export default function AdminOrdersPage() {
         throw new Error(data.message || "فشل إلغاء الطلب.");
       }
       setActiveModalOrder(null);
+      setFeedback({ tone: "success", text: "تم إلغاء الطلب وتحرير أي كوبون محجوز بنجاح." });
       await fetchOrders();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "فشل إلغاء الطلب.");
+      setFeedback({
+        tone: "error",
+        text: err instanceof Error ? err.message : "فشل إلغاء الطلب.",
+      });
     } finally {
       setActionLoading(false);
     }
@@ -191,6 +208,7 @@ export default function AdminOrdersPage() {
   // Handle Mark Payment Collected
   const handleCollectPayment = async (orderId: string) => {
     setActionLoading(true);
+    setFeedback(null);
     try {
       const res = await fetch(`/api/admin/orders/${orderId}`, {
         method: "PATCH",
@@ -203,9 +221,13 @@ export default function AdminOrdersPage() {
         const data = await res.json();
         throw new Error(data.message || "فشل تحديث حالة الدفع.");
       }
+      setFeedback({ tone: "success", text: "تم تسجيل تحصيل قيمة الطلب بنجاح." });
       await fetchOrders();
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "فشل تحديث حالة الدفع.");
+      setFeedback({
+        tone: "error",
+        text: err instanceof Error ? err.message : "فشل تحديث حالة الدفع.",
+      });
     } finally {
       setActionLoading(false);
     }
@@ -250,6 +272,13 @@ export default function AdminOrdersPage() {
       }
     >
       <div>
+        {feedback && (
+          <div className="mb-5">
+            <AdminBanner tone={feedback.tone} onDismiss={() => setFeedback(null)}>
+              {feedback.text}
+            </AdminBanner>
+          </div>
+        )}
         {/* Filters and Search Bar */}
         <div className="bg-surface-raised rounded-2xl border border-border-default p-4 sm:p-5 shadow-warm-xs mb-6 space-y-4">
           <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">

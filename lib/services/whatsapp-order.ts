@@ -53,6 +53,8 @@ export interface WhatsAppOrderPayload {
   subtotal: number;
   deliveryFee?: number | null;
   orderNumber?: string | null;
+  couponCode?: string | null;
+  couponDiscountTotal?: number;
 }
 
 export function formatEgyptPhoneInternational(rawPhone: string): string {
@@ -77,6 +79,8 @@ export const WhatsAppOrderService = {
       subtotal,
       deliveryFee,
       orderNumber,
+      couponCode,
+      couponDiscountTotal = 0,
     } = payload;
 
     const totalCoffeeGrams = items.reduce(
@@ -148,7 +152,11 @@ export const WhatsAppOrderService = {
     lines.push("ملخص الحساب:");
     if (discountTotal > 0 && originalSubtotal) {
       lines.push(`- المجموع قبل الخصم: ${formatPrice(originalSubtotal)}`);
-      lines.push(`- إجمالي الخصم والتوفير: -${formatPrice(discountTotal)}`);
+      if (couponCode && couponDiscountTotal > 0) {
+        lines.push(`- كوبون الخصم (${couponCode}): -${formatPrice(couponDiscountTotal)}`);
+      } else {
+        lines.push(`- إجمالي الخصم والتوفير: -${formatPrice(discountTotal)}`);
+      }
     }
     lines.push(`- إجمالي المنتجات: ${formatPrice(subtotal)}`);
 

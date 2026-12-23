@@ -11,6 +11,24 @@ import type { Database, OrderStatus } from '@/types/database';
 
 type OrderUpdate = Database['public']['Tables']['orders']['Update'];
 
+const ALLOWED_ORDER_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
+  pending_review: ['confirmed', 'preparing', 'cancelled'],
+  awaiting_whatsapp_confirmation: ['confirmed', 'preparing', 'cancelled'],
+  confirmed: ['preparing', 'ready', 'out_for_delivery', 'delivered', 'completed', 'cancelled'],
+  preparing: ['ready', 'out_for_delivery', 'delivered', 'completed', 'cancelled'],
+  ready: ['out_for_delivery', 'delivered', 'completed', 'cancelled'],
+  out_for_delivery: ['delivered', 'completed', 'cancelled'],
+  delivered: ['completed'],
+  completed: [],
+  cancelled: [],
+};
+
+const CONFIRMABLE_STATUSES: OrderStatus[] = [
+  'pending_review',
+  'awaiting_whatsapp_confirmation',
+  'confirmed',
+];
+
 interface RouteContext {
   params: Promise<{ id: string }>;
 }
@@ -90,6 +108,15 @@ export async function PATCH(request: Request, context: RouteContext) {
 
     // 1. Confirm order with manual delivery fee
     if (body.action === 'confirm_order') {
+      if (!CONFIRMABLE_STATUSES.includes(currentOrder.status)) {
+        return NextResponse.json(
+          {
+            error: 'INVALID_STATE_TRANSITION',
+            message: 'لا يمكن تأكيد طلب تم تسليمه أو إلغاؤه بالفعل.',
+          },
+          { status: 409 }
+        );
+      }
       const fee = Number(body.deliveryFee);
       if (isNaN(fee) || fee < 0) {
         return NextResponse.json(
@@ -124,9 +151,22 @@ export async function PATCH(request: Request, context: RouteContext) {
         return NextResponse.json({ error: 'INVALID_STATUS', message: 'حالة الطلب غير صالحة.' }, { status: 400 });
       }
 
+      if (targetStatus !== currentOrder.status) {
+        const allowedNext = ALLOWED_ORDER_TRANSITIONS[currentOrder.status] || [];
+        if (!allowedNext.includes(targetStatus)) {
+          return NextResponse.json(
+            {
+              error: 'INVALID_STATE_TRANSITION',
+              message: `لا يمكن تغيير حالة الطلب من "${currentOrder.status}" إلى "${targetStatus}".`,
+            },
+            { status: 409 }
+          );
+        }
+      }
+
       newStatus = targetStatus;
       updateData.status = targetStatus;
-      if (targetStatus === 'delivered') {
+      if (targetStatus === 'delivered' || targetStatus === 'completed') {
         updateData.delivered_at = new Date().toISOString();
       }
       reason = body.reason || `تم تغيير الحالة إلى ${targetStatus}`;
@@ -140,6 +180,15 @@ export async function PATCH(request: Request, context: RouteContext) {
 
     // 4. Cancel Order
     else if (body.action === 'cancel_order') {
+      if (currentOrder.status === 'delivered' || currentOrder.status === 'completed' || currentOrder.status === 'cancelled') {
+        return NextResponse.json(
+          {
+            error: 'INVALID_STATE_TRANSITION',
+            message: 'لا يمكن إلغاء طلب تم تسليمه أو إلغاؤه بالفعل.',
+          },
+          { status: 409 }
+        );
+      }
       if (!body.reason || body.reason.trim().length < 3) {
         return NextResponse.json(
           { error: 'REASON_REQUIRED', message: 'يرجى كتابة سبب الإلغاء.' },
@@ -163,15 +212,29 @@ export async function PATCH(request: Request, context: RouteContext) {
       return NextResponse.json({ error: 'UPDATE_FAILED', message: updateErr.message }, { status: 400 });
     }
 
-    // Record Audit History Entry
+    // Record Audit History Entry (FIXED: live column is changed_by_user_id)
     if (newStatus && newStatus !== currentOrder.status) {
-      await adminClient.from('order_status_history').insert({
+      const { error: historyErr } = await adminClient.from('order_status_history').insert({
         order_id: id,
         from_status: currentOrder.status,
         to_status: newStatus,
-        changed_by: adminUser.userId,
+        changed_by_user_id: adminUser.userId,
         change_reason: reason,
       });
+      if (historyErr) {
+        console.error('order_status_history insert failed:', historyErr.message);
+      }
+
+      // Coupon lifecycle transitions (non-blocking if migration not applied yet)
+      try {
+        if (newStatus === 'delivered' || newStatus === 'completed') {
+          await adminClient.rpc('redeem_order_coupon_v1', { p_order_id: id });
+        } else if (newStatus === 'cancelled') {
+          await adminClient.rpc('release_order_coupon_v1', { p_order_id: id });
+        }
+      } catch (couponErr) {
+        console.error('Coupon lifecycle RPC error:', couponErr);
+      }
     }
 
     return NextResponse.json({
